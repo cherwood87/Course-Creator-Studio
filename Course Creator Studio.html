@@ -1834,3 +1834,401 @@
         for (let i = 0; i < parts.length - 1; i += 1) { const key = parts[i]; if (!(key in ref)) ref[key] = /^\d+$/.test(parts[i + 1]) ? [] : {}; ref = ref[key]; }
         const last = parts[parts.length - 1]; ref[last] = last === 'answer' ? Math.max(0, Number(value) || 0) : value;
       }
+
+      // ── Utility ─────────────────────────────────────────────────────────────────
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function escapeAttribute(str) {
+        return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function capitalize(str) { const s = String(str || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+      function slugify(str) { return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'course'; }
+
+      function sanitizeRenderableHtml(html) {
+        const allowed = ['p', 'br', 'b', 'strong', 'i', 'em', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'blockquote', 'code', 'pre', 'span'];
+        const temp = document.createElement('div');
+        temp.innerHTML = html || '';
+        function clean(node) {
+          Array.from(node.childNodes).forEach(child => {
+            if (child.nodeType === 3) return;
+            if (child.nodeType === 1) {
+              const tag = child.tagName.toLowerCase();
+              if (!allowed.includes(tag)) {
+                const frag = document.createDocumentFragment();
+                Array.from(child.childNodes).forEach(n => frag.appendChild(n.cloneNode(true)));
+                child.parentNode.replaceChild(frag, child);
+                return;
+              }
+              Array.from(child.attributes).forEach(attr => {
+                if (attr.name.startsWith('on') || attr.name === 'style' || attr.name === 'class') child.removeAttribute(attr.name);
+              });
+              if (tag === 'a') { child.setAttribute('rel', 'noopener noreferrer'); child.setAttribute('target', '_blank'); }
+              clean(child);
+            } else {
+              child.parentNode.removeChild(child);
+            }
+          });
+        }
+        clean(temp);
+        return temp.innerHTML;
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.style.display = 'none';
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+      }
+
+      // ── Toast ───────────────────────────────────────────────────────────────────
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type ? ' toast--' + type : '');
+        toast.textContent = message;
+        toast.setAttribute('role', 'status');
+        el.toastRegion.appendChild(toast);
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4000);
+      }
+
+      // ── Modal / focus trap ───────────────────────────────────────────────────────
+      function openModal(id) {
+        const modal = document.getElementById(id); if (!modal) return;
+        if (ui.openModal && ui.openModal !== id) closeModal(ui.openModal);
+        ui.lastFocus = document.activeElement;
+        ui.openModal = id;
+        modal.classList.add('is-open');
+        modal.removeAttribute('aria-hidden');
+        trapFocus(modal);
+      }
+      function closeModal(id) {
+        const modal = document.getElementById(id); if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        releaseFocusTrap(modal);
+        if (ui.openModal === id) ui.openModal = null;
+        if (ui.lastFocus && typeof ui.lastFocus.focus === 'function') ui.lastFocus.focus();
+        ui.lastFocus = null;
+      }
+      function trapFocus(container) {
+        const sel = 'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+        function handler(event) {
+          const elements = Array.from(container.querySelectorAll(sel));
+          if (!elements.length) return;
+          const first = elements[0]; const last = elements[elements.length - 1];
+          if (event.key === 'Tab') {
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+          }
+        }
+        container.addEventListener('keydown', handler);
+        focusTrapState.set(container, handler);
+        const firstFocusable = container.querySelector(sel);
+        if (firstFocusable) firstFocusable.focus();
+      }
+      function releaseFocusTrap(container) {
+        const handler = focusTrapState.get(container);
+        if (handler) { container.removeEventListener('keydown', handler); focusTrapState.delete(container); }
+      }
+
+      // ── Library ──────────────────────────────────────────────────────────────────
+      function openLibrary() { renderLibrary(); openModal('libraryModal'); }
+
+      function handleLibraryAction(action, itemId) {
+        const course = getActiveCourse();
+        if (action === 'apply-blueprint') {
+          if (!course) { showToast('Open a course before applying a blueprint.', 'info'); return; }
+          applyBlueprintToCourse(course, itemId, false);
+          touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+          closeModal('libraryModal');
+          showToast('Blueprint applied.', 'success');
+          return;
+        }
+        if (action === 'insert-block') {
+          if (!course) { showToast('Open a course before inserting a block.', 'info'); return; }
+          const lesson = findLesson(course, ui.activeLesson);
+          if (!lesson) { showToast('Select a lesson first.', 'info'); return; }
+          const template = studio.library.blocks.find(item => item.id === itemId); if (!template) return;
+          const block = normalizeBlock({ type: template.type, content: clone(template.content) });
+          lesson.blocks.push(block); ui.activeBlock = block.id;
+          lesson._plainCache = buildLessonPlainCache(lesson);
+          touchCourse(course, ['curriculum', 'qa']);
+          if (ui.activeTab === 'curriculum') renderBlockEditor(course);
+          closeModal('libraryModal');
+          showToast('Block inserted.', 'success');
+          return;
+        }
+        if (action === 'insert-resource') {
+          if (!course) { showToast('Open a course before inserting a resource.', 'info'); return; }
+          const lesson = findLesson(course, ui.activeLesson);
+          if (!lesson) { showToast('Select a lesson first.', 'info'); return; }
+          const template = studio.library.resources.find(item => item.id === itemId); if (!template) return;
+          const block = newBlock('resource');
+          block.content.title = template.title || ''; block.content.url = template.url || ''; block.content.note = template.note || '';
+          lesson.blocks.push(block); ui.activeBlock = block.id;
+          lesson._plainCache = buildLessonPlainCache(lesson);
+          touchCourse(course, ['curriculum', 'qa']);
+          if (ui.activeTab === 'curriculum') renderBlockEditor(course);
+          closeModal('libraryModal');
+          showToast('Resource inserted as block.', 'success');
+        }
+      }
+
+      // ── Module / Lesson / Block CRUD ─────────────────────────────────────────────
+      function addModule() {
+        const course = getActiveCourse(); if (!course) return;
+        const module = newModule({ order: course.modules.length + 1 });
+        course.modules.push(module);
+        ui.activeModule = module.id; ui.activeLesson = null; ui.activeBlock = null;
+        touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+        showToast('Module added.', 'success');
+      }
+      function addLesson() {
+        const course = getActiveCourse(); if (!course) return;
+        const module = findModule(course, ui.activeModule);
+        if (!module) { showToast('Select a module first.', 'info'); return; }
+        const lesson = newLesson({ order: module.lessons.length + 1 });
+        module.lessons.push(lesson);
+        ui.activeLesson = lesson.id; ui.activeBlock = null;
+        touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+        showToast('Lesson added.', 'success');
+      }
+      function addBlock() {
+        const course = getActiveCourse(); if (!course) return;
+        const lesson = findLesson(course, ui.activeLesson);
+        if (!lesson) { showToast('Select a lesson first.', 'info'); return; }
+        const block = newBlock('text');
+        lesson.blocks.push(block); ui.activeBlock = block.id;
+        lesson._plainCache = buildLessonPlainCache(lesson);
+        touchCourse(course, ['curriculum', 'qa']); renderBlockEditor(course);
+        showToast('Block added.', 'success');
+      }
+      function deleteModule(moduleId) {
+        const course = getActiveCourse(); if (!course) return;
+        course.modules = course.modules.filter(module => module.id !== moduleId);
+        if (ui.activeModule === moduleId) { ui.activeModule = null; ui.activeLesson = null; ui.activeBlock = null; }
+        touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+        showToast('Module deleted.', 'success');
+      }
+      function deleteLesson(lessonId) {
+        const course = getActiveCourse(); if (!course) return;
+        const ctx = findLessonContext(course, lessonId); if (!ctx) return;
+        ctx.module.lessons.splice(ctx.index, 1);
+        if (ui.activeLesson === lessonId) { ui.activeLesson = null; ui.activeBlock = null; }
+        touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+        showToast('Lesson deleted.', 'success');
+      }
+      function deleteBlock(blockId) {
+        const course = getActiveCourse(); if (!course) return;
+        const lesson = findLesson(course, ui.activeLesson); if (!lesson) return;
+        lesson.blocks = lesson.blocks.filter(block => block.id !== blockId);
+        if (ui.activeBlock === blockId) ui.activeBlock = null;
+        lesson._plainCache = buildLessonPlainCache(lesson);
+        touchCourse(course, ['curriculum', 'qa']); renderBlockEditor(course);
+        showToast('Block deleted.', 'success');
+      }
+      function reorderModule(moduleId, direction) {
+        const course = getActiveCourse(); if (!course) return;
+        const sorted = course.modules.slice().sort(sortByOrder);
+        const index = sorted.findIndex(module => module.id === moduleId); if (index < 0) return;
+        const swapIndex = index + direction;
+        if (swapIndex < 0 || swapIndex >= sorted.length) return;
+        const aOrder = sorted[index].order; sorted[index].order = sorted[swapIndex].order; sorted[swapIndex].order = aOrder;
+        touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+      }
+      function reorderLesson(lessonId, direction) {
+        const course = getActiveCourse(); if (!course) return;
+        const module = findModule(course, ui.activeModule); if (!module) return;
+        const sorted = module.lessons.slice().sort(sortByOrder);
+        const index = sorted.findIndex(lesson => lesson.id === lessonId); if (index < 0) return;
+        const swapIndex = index + direction;
+        if (swapIndex < 0 || swapIndex >= sorted.length) return;
+        const aOrder = sorted[index].order; sorted[index].order = sorted[swapIndex].order; sorted[swapIndex].order = aOrder;
+        touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+      }
+
+      // ── Course actions ───────────────────────────────────────────────────────────
+      function duplicateCourse(courseId) {
+        const course = findCourse(courseId); if (!course) return;
+        const now = new Date().toISOString();
+        const duplicate = normalizeCourse({ ...clone(course), id: uid('course'), title: course.title + ' (copy)', status: 'draft', createdAt: now, updatedAt: now });
+        studio.courses.unshift(duplicate);
+        saveSoon('Course duplicated');
+        renderCourseManager(); renderStats();
+        showToast('Course duplicated.', 'success');
+      }
+      function duplicateActiveCourse() { if (ui.activeCourse) duplicateCourse(ui.activeCourse); }
+
+      function promptDeleteCourse(courseId) {
+        const id = courseId || ui.activeCourse;
+        const course = findCourse(id); if (!course) return;
+        ui.deleteTarget = id;
+        el.deleteCourseName.textContent = course.title || 'Untitled Course';
+        openModal('confirmDeleteModal');
+      }
+      function confirmDeleteCourse() {
+        if (!ui.deleteTarget) return;
+        studio.courses = studio.courses.filter(course => course.id !== ui.deleteTarget);
+        if (ui.activeCourse === ui.deleteTarget) { ui.activeCourse = studio.courses[0]?.id || null; ui.view = 'manager'; }
+        ui.deleteTarget = null;
+        closeModal('confirmDeleteModal');
+        saveSoon('Course deleted');
+        render();
+        showToast('Course deleted.', 'success');
+      }
+      function togglePublishCourse() {
+        const course = getActiveCourse(); if (!course) return;
+        if (course.status === 'published') {
+          course.status = 'draft';
+          touchCourse(course, ['details', 'workflow', 'qa']); renderWorkspace();
+          showToast('Course unpublished.', 'success');
+        } else {
+          if (!canPublishCourse(course)) { showToast('Complete QA and mark review done before publishing.', 'error'); return; }
+          course.status = 'published';
+          touchCourse(course, ['details', 'workflow', 'qa']); renderWorkspace();
+          showToast('Course published!', 'success');
+        }
+      }
+
+      // ── File I/O ─────────────────────────────────────────────────────────────────
+      function importJson(event) {
+        const file = event.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (loadEvent) {
+          try {
+            const data = JSON.parse(loadEvent.target.result);
+            if (Array.isArray(data)) {
+              data.forEach(item => { if (item && typeof item === 'object') studio.courses.unshift(normalizeCourse(item)); });
+              saveSoon('Imported courses'); render(); showToast('Imported ' + data.length + ' course(s).', 'success');
+            } else if (data && typeof data === 'object' && Array.isArray(data.courses)) {
+              ensureStudioShape(data); saveSoon('Imported studio snapshot'); render(); showToast('Studio snapshot imported.', 'success');
+            } else if (data && typeof data === 'object' && data.title) {
+              studio.courses.unshift(normalizeCourse(data)); saveSoon('Imported course'); render(); showToast('Course imported.', 'success');
+            } else { showToast('Unrecognized JSON format.', 'error'); }
+          } catch (error) {
+            console.error('Import failed', error); showToast('Failed to parse JSON file.', 'error');
+          }
+          event.target.value = '';
+        };
+        reader.readAsText(file);
+      }
+      function handleCoverUpload(event) {
+        const file = event.target.files[0]; if (!file) return;
+        if (!file.type.startsWith('image/')) { showToast('Please select an image file.', 'error'); return; }
+        const reader = new FileReader();
+        reader.onload = function (loadEvent) {
+          const course = getActiveCourse(); if (!course) return;
+          course.design.coverImageUrl = loadEvent.target.result;
+          touchCourse(course, ['design', 'qa']);
+          if (ui.activeTab === 'design') renderDesign(course);
+          if (ui.activeTab === 'preview') renderPreview(course);
+          showToast('Cover image uploaded.', 'success');
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+      }
+
+      // ── Export ───────────────────────────────────────────────────────────────────
+      function exportJson(course) {
+        if (!course) { showToast('No active course to export.', 'error'); return; }
+        const backup = clone(course);
+        delete backup._cache;
+        downloadFile(JSON.stringify(backup, null, 2), slugify(course.title) + '-backup.json', 'application/json');
+        showToast('JSON backup exported.', 'success');
+      }
+
+      function exportHtml(course) {
+        if (!course) { showToast('No active course to export.', 'error'); return; }
+        computeCourseCache(course, { force: true });
+        const primaryColor = validColor(course.design.primaryColor) || '#4f46e5';
+        const accentColor = validColor(course.design.accentColor) || '#f59e0b';
+        const fontFamily = course.design.fontFamily || 'Inter, ui-sans-serif, system-ui, sans-serif';
+        const coverStyle = course.design.coverImageUrl
+          ? 'background:linear-gradient(180deg,rgba(15,23,42,.25),rgba(15,23,42,.72)),url(' + JSON.stringify(course.design.coverImageUrl) + ') center/cover;'
+          : 'background:linear-gradient(135deg,' + primaryColor + ',' + accentColor + ');';
+        const modules = course.modules.slice().sort(sortByOrder);
+        const lessons = allLessons(course);
+        const moduleHtml = modules.map(module => {
+          const modLessons = module.lessons.slice().sort(sortByOrder);
+          const lessonsHtml = modLessons.map(lesson => {
+            const blocksHtml = lesson.blocks.map(block => {
+              const c = block.content || {};
+              if (block.type === 'text') return '<div class="blk"><h4>' + escapeHtml(c.heading || '') + '</h4><div class="blk-body">' + sanitizeRenderableHtml(c.body || '') + '</div></div>';
+              if (block.type === 'video') return '<div class="blk"><p><strong>Video:</strong> ' + escapeHtml(c.caption || '') + '</p>' + (c.url ? '<p class="url">' + escapeHtml(c.url) + '</p>' : '') + (c.transcript ? '<p class="transcript">' + escapeHtml(c.transcript) + '</p>' : '') + '</div>';
+              if (block.type === 'image') return '<div class="blk">' + (c.url ? '<img src="' + escapeAttribute(c.url) + '" alt="' + escapeAttribute(c.alt || '') + '">' : '') + (c.caption ? '<p class="caption">' + escapeHtml(c.caption) + '</p>' : '') + '</div>';
+              if (block.type === 'quiz') return '<div class="blk quiz"><p><strong>' + escapeHtml(c.question || '') + '</strong></p><ol>' + (Array.isArray(c.options) ? c.options.map((opt, i) => '<li' + (i === Number(c.answer) ? ' class="correct"' : '') + '>' + escapeHtml(opt) + '</li>').join('') : '') + '</ol>' + (c.explanation ? '<p class="explanation">' + escapeHtml(c.explanation) + '</p>' : '') + '</div>';
+              if (block.type === 'resource') return '<div class="blk resource"><p><strong>' + escapeHtml(c.title || 'Resource') + '</strong></p>' + (c.note ? '<p>' + escapeHtml(c.note) + '</p>' : '') + (c.url ? '<p><a href="' + escapeAttribute(c.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(c.url) + '</a></p>' : '') + '</div>';
+              return '';
+            }).join('');
+            return '<section class="lesson"><h3>' + escapeHtml(lesson.title) + '</h3><p class="lesson-meta">' + escapeHtml(capitalize(lesson.type)) + ' &bull; ' + escapeHtml(durationLabel(lesson.duration)) + '</p>' + (blocksHtml || '<p class="lesson-meta">No content blocks.</p>') + '</section>';
+          }).join('');
+          return '<section class="module"><h2>' + escapeHtml(module.title) + '</h2>' + (module.description ? '<p class="module-desc">' + escapeHtml(module.description) + '</p>' : '') + (modLessons.length ? lessonsHtml : '<p class="lesson-meta">No lessons.</p>') + '</section>';
+        }).join('');
+        const html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1.0">\n<title>' + escapeHtml(course.title) + '</title>\n<style>\n:root{--primary:' + primaryColor + ';--accent:' + accentColor + ';}\n*{box-sizing:border-box;}\nbody{margin:0;font-family:' + fontFamily + ';line-height:1.6;background:#f8fafc;color:#1e293b;}\na{color:var(--primary);}\nimg{max-width:100%;border-radius:12px;display:block;margin:0.75rem 0;}\n.cover{min-height:280px;' + coverStyle + 'display:flex;align-items:flex-end;padding:2rem;color:white;}\n.cover-content{max-width:72ch;}\n.cover h1{margin:0 0 0.5rem;font-size:2rem;letter-spacing:-0.03em;line-height:1.1;}\n.cover p{margin:0;opacity:.85;}\n.cover-meta{font-size:.88rem;margin-bottom:0.5rem;opacity:.8;}\n.container{max-width:860px;margin:0 auto;padding:2rem 1.25rem;}\n.module{margin:2rem 0;padding:1.5rem;background:white;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.06);}\n.module h2{margin:0 0 0.4rem;color:var(--primary);font-size:1.35rem;}\n.module-desc{color:#64748b;margin:0 0 1rem;font-size:.94rem;}\n.lesson{margin:1.25rem 0;padding:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;}\n.lesson h3{margin:0 0 0.2rem;font-size:1.05rem;}\n.lesson-meta{color:#64748b;font-size:.85rem;margin:0 0 0.75rem;}\n.blk{margin:0.75rem 0;padding:0.75rem 1rem;background:white;border:1px solid #e2e8f0;border-radius:10px;}\n.blk h4{margin:0 0 0.35rem;font-size:.95rem;}\n.blk-body{color:#334155;}\n.blk.quiz ol{padding-left:1.25rem;margin:0.5rem 0;}\n.blk.quiz .correct{font-weight:700;color:#15803d;}\n.blk.quiz .explanation{color:#64748b;font-style:italic;font-size:.88rem;margin-top:0.5rem;}\n.blk.resource{border-left:3px solid var(--accent);}\n.url,.transcript,.caption{color:#64748b;font-size:.85rem;word-break:break-all;margin:0.35rem 0;}\n.summary{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:1.25rem;margin-bottom:2rem;display:flex;flex-wrap:wrap;gap:1rem;}\n.summary-item label{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:0.2rem;}\n.summary-item p{margin:0;font-weight:700;font-size:.95rem;}\n</style>\n</head>\n<body>\n<div class="cover"><div class="cover-content"><div class="cover-meta">' + escapeHtml(capitalize(course.level)) + ' &bull; ' + escapeHtml(course.language || 'English') + '</div><h1>' + escapeHtml(course.title) + '</h1>' + (course.subtitle ? '<p>' + escapeHtml(course.subtitle) + '</p>' : '') + '</div></div>\n<div class="container">\n<div class="summary"><div class="summary-item"><label>Audience</label><p>' + escapeHtml(course.audience || 'General') + '</p></div><div class="summary-item"><label>Modules</label><p>' + modules.length + '</p></div><div class="summary-item"><label>Lessons</label><p>' + lessons.length + '</p></div>' + (course.tags.length ? '<div class="summary-item"><label>Tags</label><p>' + escapeHtml(course.tags.join(', ')) + '</p></div>' : '') + '</div>' + (course.description ? '<p>' + escapeHtml(course.description) + '</p>' : '') + (modules.length ? moduleHtml : '<p>No curriculum yet.</p>') + '\n</div>\n</body>\n</html>';
+        downloadFile(html, slugify(course.title) + '-learner.html', 'text/html');
+        showToast('HTML package exported.', 'success');
+      }
+
+      // ── Guided tour ──────────────────────────────────────────────────────────────
+      function startTour() {
+        ui.tourIndex = 0;
+        el.tourOverlay.classList.add('is-open');
+        el.tourOverlay.removeAttribute('aria-hidden');
+        renderTourStep();
+      }
+      function endTour() {
+        el.tourOverlay.classList.remove('is-open');
+        el.tourOverlay.setAttribute('aria-hidden', 'true');
+        el.tourHole.hidden = true;
+        localStorage.setItem(TOUR_STORAGE_KEY, '1');
+      }
+      function nextTourStep() {
+        if (ui.tourIndex >= tourSteps.length - 1) { endTour(); return; }
+        ui.tourIndex += 1;
+        renderTourStep();
+      }
+      function previousTourStep() {
+        if (ui.tourIndex <= 0) return;
+        ui.tourIndex -= 1;
+        renderTourStep();
+      }
+      function renderTourStep() {
+        const step = tourSteps[ui.tourIndex]; if (!step) return;
+        el.tourTitle.textContent = step.title;
+        el.tourText.textContent = step.text;
+        el.tourHint.textContent = step.hint || '';
+        el.tourPreviousButton.disabled = ui.tourIndex === 0;
+        el.tourNextButton.textContent = ui.tourIndex >= tourSteps.length - 1 ? 'Finish' : 'Next';
+        el.tourProgress.innerHTML = tourSteps.map((s, i) => '<span class="tour-progress__dot' + (i === ui.tourIndex ? ' is-active' : '') + '" aria-hidden="true"></span>').join('');
+        if (step.view === 'workspace' && ui.view !== 'workspace') {
+          const firstCourse = studio.courses[0];
+          if (firstCourse) { ui.activeCourse = firstCourse.id; ui.view = 'workspace'; render(); }
+        } else if (step.view === 'manager' && ui.view !== 'manager') {
+          ui.view = 'manager'; render();
+        }
+        if (step.tab && ui.view === 'workspace' && ui.activeTab !== step.tab) { ui.activeTab = step.tab; renderWorkspace(); }
+        if (step.requiresModal) openModal(step.requiresModal);
+        refreshTourHighlight();
+      }
+      function refreshTourHighlight() {
+        if (!el.tourOverlay.classList.contains('is-open')) return;
+        const step = tourSteps[ui.tourIndex];
+        if (!step || !step.anchor) { el.tourHole.hidden = true; return; }
+        const anchor = document.querySelector('[data-tour-anchor="' + step.anchor + '"]') || document.getElementById(step.anchor);
+        if (!anchor) { el.tourHole.hidden = true; return; }
+        const rect = anchor.getBoundingClientRect();
+        el.tourHole.hidden = false;
+        el.tourHole.style.top = (rect.top + window.scrollY - 6) + 'px';
+        el.tourHole.style.left = (rect.left + window.scrollX - 6) + 'px';
+        el.tourHole.style.width = (rect.width + 12) + 'px';
+        el.tourHole.style.height = (rect.height + 12) + 'px';
+      }
+
+    })();
+  </script>
+</body>
+</html>
