@@ -1,1 +1,1836 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#263442"><meta name="description" content="Offline Course Creator Studio"><style>:root{--ink:#1b1f24;--muted:#667085;--paper:#f6f7f8;--card:#ffffff;--line:#e3e7eb;--forest:#263442;--forest2:#34495a;--mint:#e7edf2;--mint2:#f0f4f7;--clay:#4f6f8f;--gold:#b47a29;--danger:#b94a48;--success:#2f7d53;--studio-bg:#fbfaff;--studio-surface:#fff;--studio-surface-alt:#faf8ff;--studio-text:#172033;--studio-muted:#69758b;--studio-border:#e8e5f0;--studio-primary:#5b35e7;--studio-primary-hover:#4622c6;--studio-accent:#673de6;--shadow:0 12px 30px rgba(37,24,92,.08)}*{box-sizing:border-box}html{background:var(--studio-bg)}body{margin:0;background:radial-gradient(circle at 82% 14%,rgba(180,156,255,.18),transparent 13rem),radial-gradient(circle at 60% 28%,rgba(255,210,194,.16),transparent 18rem),var(--studio-bg);color:var(--studio-text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}.topbar{background:rgba(255,255,255,.92);color:var(--studio-text);border-bottom:1px solid var(--studio-border);box-shadow:0 4px 20px rgba(37,24,92,.04);backdrop-filter:blur(14px);padding:18px 38px;position:sticky;top:0;z-index:50}.topbar-inner{max-width:1380px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.app-shell{display:block;min-height:calc(100vh - 85px)}.studio-sidebar{position:sticky;top:85px;height:auto;z-index:40;border:0;border-bottom:1px solid var(--studio-border);background:rgba(255,255,255,.94)}.course-workspace-shell.hidden{display:none!important}.course-workspace-shell{overflow:hidden;background:rgba(255,255,255,.96)}.course-manager-panel,.panel,.course-workspace-shell,.modal-card,.safe-confirm-card,.undo-bar,.beginner-workflow,.delivery-card,.qa-stat,.library-card,.blueprint-card,.lesson-template-card,.block-card{box-shadow:var(--shadow)}.course-workspace-head{padding:24px 28px 18px}.course-workspace-tabs{background:#f7f8fb}.course-workspace-tab{padding:13px 12px 11px}.course-workspace-tab.active{background:#fff}.course-manager-hero{margin-bottom:26px}.course-manager-toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:19px 20px 15px;border-bottom:1px solid var(--studio-border)}.course-manager-list,.block-list,.lesson-template-grid,.library-workspace,.definition-grid,.workflow-list,.qa-overview,.delivery-actions-grid{display:grid}.manager-course-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.9fr) auto;gap:18px;align-items:center;padding:17px 20px;border-bottom:1px solid var(--studio-border)}.library-tabs{display:flex;gap:4px;background:#f1f4f6;border-radius:10px;padding:4px;margin:12px 0}.library-tab{flex:1;border:0;background:transparent;border-radius:8px;padding:8px;font-size:.73rem;font-weight:800}.lesson-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;bottom:-20px;background:#fff;border-top:1px solid var(--line);margin:18px -20px -20px;padding:14px 20px 18px}.block-card{border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}.block-card-head{display:flex;align-items:center;gap:8px;padding:9px 11px;background:#f8fafb;border-bottom:1px solid var(--line)}.block-card-body{padding:13px}.block-rich{min-height:110px;border:1px solid #d7ddda;border-radius:10px;padding:12px;background:#fff;line-height:1.6;outline:0}.simple-authoring-modal{width:min(1180px,calc(100vw - 28px));height:min(94vh,980px)}.lesson-preview-frame{width:100%;height:min(760px,78vh);border:0;display:block;background:#f6f7f8}.tour-overlay{position:fixed;inset:0;background:rgba(20,30,40,.48);z-index:260;opacity:0;pointer-events:none;transition:opacity .18s ease}.tour-overlay.open{opacity:1;pointer-events:auto}.context-help-popover{position:fixed;z-index:190;width:min(360px,calc(100vw - 28px));background:#fff;border:1px solid #d9e0e5;border-radius:14px;box-shadow:0 18px 48px rgba(16,24,40,.18);padding:16px;display:none}.safe-confirm-overlay{position:fixed;inset:0;z-index:14000;background:rgba(17,24,39,.5);display:none;align-items:center;justify-content:center;padding:20px}.safe-confirm-overlay.open{display:flex}.undo-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:15000;display:none;align-items:center;gap:14px;max-width:min(660px,calc(100vw - 30px));padding:12px 14px;background:#1f2937;color:#fff;border-radius:12px}.undo-bar.show{display:flex}@media(max-width:760px){.app-shell{display:block}.studio-sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:6px;box-shadow:0 -8px 24px rgba(37,24,92,.1)}.course-workspace-head{align-items:flex-start;flex-direction:column}.manager-course-row{grid-template-columns:minmax(0,1fr) auto}.delivery-actions-grid{grid-template-columns:1fr}.qa-overview{grid-template-columns:1fr}.lesson-template-grid{grid-template-columns:1fr}.definition-grid{grid-template-columns:1fr}.lesson-editor-footer{align-items:stretch;flex-direction:column}}</style></head><body><script>(()=>{'use strict';/* performance patch: cache derived values + reduce repeated full rerenders while keeping single-file offline architecture */const $=id=>document.getElementById(id);const dom={viewNodes:[],navNodes:[],studioNavNodes:[],courseTabNodes:[],libraryTabNodes:[],libraryPageTabNodes:[],courseWorkspaceTabNodes:[],dataCoursePanels:[],qaCacheKey:'',derived:{courseId:'',courseUpdatedAt:'',lessonCount:0,publishedCount:0,draftCount:0,workflowSignature:'',workflowSteps:null,qaSignature:'',allLessonsRef:null,allModulesRef:null,libraryOriginKey:'',libraryOriginList:null,libraryIdsKey:'',moduleOptionsKey:'',prereqKey:'',lessonPreviewKey:'',courseManagerKey:'',libraryRenderKey:'',blueprintPickerKey:''}};function cacheDom(){dom.viewNodes=Array.from(document.querySelectorAll('.view'));dom.navNodes=Array.from(document.querySelectorAll('[data-view]'));dom.studioNavNodes=Array.from(document.querySelectorAll('[data-studio-nav]'));dom.courseTabNodes=Array.from(document.querySelectorAll('[data-course-workspace-tab]'));dom.libraryTabNodes=Array.from(document.querySelectorAll('[data-library-tab]'));dom.libraryPageTabNodes=Array.from(document.querySelectorAll('[data-library-page-tab]'));dom.courseWorkspaceTabNodes=Array.from(document.querySelectorAll('[data-course-workspace-tab]'));dom.dataCoursePanels=Array.from(document.querySelectorAll('[data-course-panel]'))}function scheduleDomCache(){if(scheduleDomCache.t)cancelAnimationFrame(scheduleDomCache.t);scheduleDomCache.t=requestAnimationFrame(cacheDom)}cacheDom();const STORAGE_KEY='offlineCourseStudio.workspace.v9';const DB_NAME='OfflineCourseStudio';const DB_STORE='studio';const DB_RECORD='workspace';const SCHEMA_VERSION=12;const MAX_EMBED_MB=5;function uid(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}function nowIso(){return new Date().toISOString()}function deepClone(v){return JSON.parse(JSON.stringify(v))}function esc(v){return String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]))}function safeColor(v,fallback){return /^#[0-9a-f]{6}$/i.test(v||'')?v:fallback}function slug(value){return String(value||'course').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'course'}function displayDate(value){try{return new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(new Date(value))}catch(e){return'Recently'}}function checksumText(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)}function download(name,content,type){const blob=new Blob([content],{type:type||'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},0)}const runtime={saveTimer:null,renderTimer:null,persistInFlight:false,pendingPersist:false,lastSavedSignature:'',lastRenderSignature:'',lastQaSignature:'',lastLibraryOriginFilter:'all',lastCourseId:'',lastCourseUpdatedAt:'',lastLibraryCount:'',lastBlueprintCount:'',lastModuleOptionsKey:'',lastPrereqKey:'',lastLessonPreviewKey:'',lastCourseManagerKey:'',lastWorkflowSignature:'',lastWorkshopTab:'',domReady:false};function getAllLessons(c=course){return c.modules.flatMap(m=>m.lessons)}function getCourseSummary(c=course){const lessons=getAllLessons(c);let published=0,draft=0,hasContent=false;for(const l of lessons){if(l.status==='published')published++;else if(l.status==='draft')draft++;if(!hasContent&&Array.isArray(l.blocks)&&l.blocks.some(b=>b&&b.type!=='divider'&&((b.type==='image')||(b.type==='file')||((b.data&&typeof b.data==='object')&&Object.values(b.data).some(v=>String(v||'').trim()))))){hasContent=true}}return{lessons,published,draft,hasContent}}function setSaveState(text,kind='normal'){const el=$('saveState');if(!el)return;el.textContent=text;el.dataset.state=kind}function scheduleSave(){course.updatedAt=nowIso();studio.activeCourseId=course.id;clearTimeout(runtime.saveTimer);runtime.saveTimer=setTimeout(()=>persistNow(),250)}async function persistNow(){if(runtime.persistInFlight){runtime.pendingPersist=true;return}runtime.persistInFlight=true;try{studio.storage=studio.storage||{};studio.storage.lastSavedAt=nowIso();const data=snapshot();await writeDb(data).catch(()=>null);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){}runtime.lastSavedSignature=checksumText(JSON.stringify({id:studio.activeCourseId,updatedAt:course.updatedAt,modules:course.modules.length,lessons:lessonCount(course)}));setSaveState('● Saved on this device')}finally{runtime.persistInFlight=false;if(runtime.pendingPersist){runtime.pendingPersist=false;persistNow()}}}function snapshot(){return deepClone({...studio,schemaVersion:SCHEMA_VERSION})}function courseQaSignature(c){const stable=qaSignatureValue({details:c.details,design:c.design,experience:c.experience,modules:c.modules});return checksumText(JSON.stringify(stable))}function ensureCourseCaches(c=course){const summary=getCourseSummary(c);dom.derived.courseId=c.id;dom.derived.courseUpdatedAt=c.updatedAt;dom.derived.lessonCount=summary.lessons.length;dom.derived.publishedCount=summary.published;dom.derived.draftCount=summary.draft;dom.derived.qaSignature=courseQaSignature(c);dom.derived.allLessonsRef=summary.lessons;dom.derived.allModulesRef=c.modules;dom.derived.workflowSignature=checksumText(JSON.stringify({d:c.details,dn:c.design,e:c.experience,m:c.modules.length,l:summary.lessons.length,p:summary.published,dr:summary.draft}));return summary}function courseStatus(c){const s=ensureCourseCaches(c);if(!s.lessons.length)return'Draft';if(s.draft)return'Draft';if(s.published)return'Ready';return'In progress'}function lessonHasLearningContent(l){return Array.isArray(l?.blocks)&&l.blocks.some(b=>b&&b.type!=='divider'&&(blockPlain(b).trim()||b.type==='image'||b.type==='file'))}function workflowSteps(c=course){const wf=workflowState(c);const summary=getCourseSummary(c);const hasLesson=summary.lessons.length>0;const hasContent=summary.lessons.some(lessonHasLearningContent);const hasPublished=summary.published>0;const qaDone=wf.qaRunAt&&Number(wf.qaBlocking||0)===0&&wf.qaSignature===courseQaSignature(c);const steps=[{id:'details',done:meaningfulCourseDetails(c)},{id:'lesson',done:hasLesson},{id:'content',done:hasContent},{id:'publish',done:hasPublished},{id:'experience',done:!!wf.experienceReviewedAt},{id:'design',done:!!wf.designReviewedAt},{id:'preview',done:!!wf.previewedAt},{id:'qa',done:qaDone},{id:'export',done:!!wf.exportedAt}];dom.derived.workflowSteps=steps;return{steps,qaDone}}function renderCourses(){const list=$('portalList'),continueBody=$('continueCourseBody'),continueActions=$('continueCourseActions'),summary=$('courseManagerSummary');if(!list)return;const active=studio.courses.find(c=>c.id===studio.activeCourseId)||studio.courses[0]||null;const key=JSON.stringify({a:active?.id||'',f:courseManagerFilter,c:studio.courses.length,au:active?.updatedAt||''});if(runtime.lastCourseManagerKey===key)return;runtime.lastCourseManagerKey=key;if(active&&continueBody&&continueActions){const state=courseManagerState(active),progress=courseWorkflowProgress(active),lastExport=lastExportedAt(active);continueBody.innerHTML=`<p class="panel-kicker">Continue</p><h3>${esc(active.internalTitle||'Untitled Course')}</h3><p>${esc(active.details?.description||'')}</p><div class="continue-progress"><div class="continue-progress-track"><span style="width:${progress.pct}%"></span></div><strong>${progress.pct}%</strong></div>`;continueActions.innerHTML=`<button class="primary-btn" type="button" data-course-action="resume">Resume</button>`}const all=studio.courses||[],filtered=all.filter(c=>courseFilterMatch(c,courseManagerFilter));summary&&(summary.textContent=`Manage your saved course projects. ${filtered.length} shown.`);if(!all.length){list.innerHTML=`<div class="course-manager-empty"><h4>Create your first course</h4><p>Start blank or use a Course Template to create a ready-made structure.</p></div>`;return}if(!filtered.length){list.innerHTML=`<div class="course-manager-empty"><h4>No matching courses</h4><p>Choose another filter to see the rest of your course library.</p></div>`;return}list.innerHTML=filtered.map(c=>{const current=c.id===studio.activeCourseId,state=courseManagerState(c),lastExport=lastExportedAt(c),subtitle=c.details?.title&&c.details.title!==c.internalTitle?c.details.title:'';return`<article class="manager-course-row ${current?'is-current':''}"><div><h4>${esc(c.internalTitle)}</h4>${subtitle?`<p>${esc(subtitle)}</p>`:''}</div><div><span class="course-state-pill ${state}">${esc(state)}</span><span class="course-state-pill">${lessonCount(c)} lessons</span></div><div class="manager-course-actions"><button class="primary-btn" type="button" data-set-course="${esc(c.id)}">Open</button></div></article>`}).join('')}function renderModules(){const list=$('sectionList'),module=activeModule();if(!list)return;const key=JSON.stringify({courseId:course.id,modules:course.modules.map(m=>({id:m.id,title:m.title,lessons:m.lessons.length,updatedAt:m.updatedAt}))});if(runtime.lastModuleOptionsKey===key)return;runtime.lastModuleOptionsKey=key;list.innerHTML=course.modules.length?course.modules.map((m,i)=>`<div class="section-row ${m.id===activeModuleId?'active':''}" data-module-id="${esc(m.id)}"><strong>${esc(m.title)}</strong><span>${m.lessons.length}</span></div>`).join(''):'<div class="edu-empty compact"><div class="edu-empty-icon">1</div><h4>Create a module</h4><p>Add your first course module to begin structuring the curriculum.</p></div>'}function renderLessons(){const list=$('itemList'),module=activeModule();if(!list)return;if(!module){list.innerHTML='<div class="edu-empty compact"><div class="edu-empty-icon">1</div><h4>Create a module first</h4><p>Lessons live inside modules. Add one to begin.</p></div>';return}const key=JSON.stringify({moduleId:module.id,updatedAt:module.updatedAt,count:module.lessons.length,ids:module.lessons.map(l=>l.id+':'+l.updatedAt+':'+l.status)});if(runtime.lastLessonPreviewKey===key)return;runtime.lastLessonPreviewKey=key;list.innerHTML=module.lessons.length?module.lessons.map(l=>`<article class="content-item"><div><strong>${esc(l.title)}</strong><p>${esc(l.summary||lessonExcerpt(l))}</p></div><div class="lesson-list-actions"><button type="button" data-lesson-edit="${esc(l.id)}">Edit</button></div></article>`).join(''):'<div class="edu-empty compact"><div class="edu-empty-icon">2</div><h4>No lessons yet</h4><p>Add the first lesson to this module.</p></div>'}function renderModuleOptions(){const select=$('contentSection');if(!select)return;const key=JSON.stringify(course.modules.map(m=>m.id+':'+m.title));if(runtime.lastModuleOptionsKey===key)return;select.innerHTML=course.modules.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('')}function renderLibraryOriginFilter(){const el=$('libraryOriginFilter');if(!el)return;const key=JSON.stringify((studio.library||{}).lessons?.length+'|'+(studio.library||{}).blocks?.length+'|'+(studio.library||{}).resources?.length+'|'+(studio.library||{}).blueprints?.length);if(runtime.lastLibraryOriginFilter===key)return;runtime.lastLibraryOriginFilter=key;const origins=allLibraryOrigins();el.innerHTML=['<option value="all">All origins</option>',...origins.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`)].join('')}function renderBlueprintPicker(){const el=$('blueprintPickerList');if(!el)return;const key=String(allBlueprints().length)+'|'+(studio.library?.blueprints||[]).map(b=>b.id+':'+b.updatedAt).join('|');if(runtime.lastBlueprintPickerKey===key)return;runtime.lastBlueprintPickerKey=key;el.innerHTML=allBlueprints().map(b=>`<article class="blueprint-picker-card"><button type="button" data-blueprint-id="${esc(b.id)}">${esc(b.name)}</button></article>`).join('')}function renderLibrary(){const lib=studio.library||{lessons:[],blocks:[],resources:[],blueprints:[]};const key=JSON.stringify({f:libraryOriginFilter,l:lib.lessons?.length||0,b:lib.blocks?.length||0,r:lib.resources?.length||0,p:lib.blueprints?.length||0});if(runtime.lastRenderSignature===key)return;runtime.lastRenderSignature=key;const lessons=(lib.lessons||[]).filter(libraryOriginMatches),blocks=(lib.blocks||[]).filter(libraryOriginMatches),resources=(lib.resources||[]).filter(libraryOriginMatches),blueprints=(lib.blueprints||[]).filter(libraryOriginMatches);const lessonHtml=lessons.length?lessons.map(l=>`<article class="library-card"><div><strong>${esc(l.title)}</strong></div></article>`).join(''):'<div class="edu-empty compact"><h4>No reusable lessons yet</h4></div>';const blockHtml=blocks.length?blocks.map(b=>`<article class="library-card"><div><strong>${esc(b.type)}</strong></div></article>`).join(''):'<div class="edu-empty compact"><h4>No reusable blocks yet</h4></div>';const resourceHtml=resources.length?resources.map(r=>`<article class="library-card"><div><strong>${esc(r.title)}</strong></div></article>`).join(''):'<div class="edu-empty compact"><h4>No reusable resources yet</h4></div>';const blueprintHtml=blueprints.length?blueprints.map(b=>`<article class="blueprint-card"><div><strong>${esc(b.name)}</strong></div></article>`).join(''):'<div class="edu-empty compact"><h4>No blueprints yet</h4></div>';$('reusableLessonList')&&( $('reusableLessonList').innerHTML=lessonHtml );$('reusableBlockList')&&( $('reusableBlockList').innerHTML=blockHtml );$('reusableResourceList')&&( $('reusableResourceList').innerHTML=resourceHtml );$('reusableBlueprintList')&&( $('reusableBlueprintList').innerHTML=blueprintHtml );$('libraryPageLessons')&&( $('libraryPageLessons').innerHTML=lessonHtml );$('libraryPageBlocks')&&( $('libraryPageBlocks').innerHTML=blockHtml );$('libraryPageResources')&&( $('libraryPageResources').innerHTML=resourceHtml );$('libraryPageBlueprints')&&( $('libraryPageBlueprints').innerHTML=blueprintHtml );renderBlueprintPicker();renderLibraryOriginFilter()}function renderBlockEditor(){const list=$('blockList');if(!list||!editingLessonDraft)return;const key=JSON.stringify({id:editingLessonDraft.id,updatedAt:editingLessonDraft.updatedAt,count:editingLessonDraft.blocks.length,ids:editingLessonDraft.blocks.map(b=>b.id+':'+b.updatedAt+':'+b.type)});if(runtime.lastLessonPreviewKey===key)return;runtime.lastLessonPreviewKey=key;list.innerHTML=editingLessonDraft.blocks.length?editingLessonDraft.blocks.map((b,i)=>`<article class="block-card"><div class="block-card-head"><span class="block-type">${esc(b.type)}</span><span class="spacer"></span><button type="button" data-block-move="${esc(b.id)}" data-dir="-1">↑</button><button type="button" data-block-move="${esc(b.id)}" data-dir="1">↓</button></div><div class="block-card-body">${makeBlockEditorField(b)}</div></article>`).join(''):'<div class="block-empty">Add a block to start building this lesson.</div>'}function plainRich(html){const div=document.createElement('div');div.innerHTML=html||'';return div.textContent||''}function blockPlain(block){const d=block?.data||{};if(block?.type==='text')return plainRich(d.html);if(block?.type==='heading')return d.text||'';if(block?.type==='callout')return[d.title,d.text].filter(Boolean).join(' ');return d.text||''}function lessonExcerpt(lesson){return lesson.summary||lesson.blocks.map(blockPlain).filter(Boolean).join(' ').slice(0,260)||''}function renderCourseWorkspace(){const shell=$('courseWorkspaceShell');if(!shell)return;const inside=['contentView','brandView','previewView','exportView'].includes(currentVisibleView());shell.classList.toggle('hidden',!inside);$('courseWorkspaceTitle')&&($('courseWorkspaceTitle').textContent=course.internalTitle||course.details?.title||'Untitled Course');$('courseWorkspaceStatus')&&($('courseWorkspaceStatus').textContent=courseManagerState(course)==='ready'?'Ready':'In progress');const key=currentVisibleView()+':'+course.id+':'+course.updatedAt;if(runtime.lastWorkshopTab===key)return;runtime.lastWorkshopTab=key;const active=document.querySelector('[data-course-panel].active');const tab=active?.dataset.coursePanel||'curriculum';dom.courseWorkspaceTabNodes.forEach(b=>b.classList.toggle('active',b.dataset.courseWorkspaceTab===tab))}function switchView(id){dom.viewNodes.length||cacheDom();dom.viewNodes.forEach(v=>v.classList.toggle('active',v.id===id));dom.navNodes.forEach(b=>b.classList.toggle('active',b.dataset.view===id));const studioScope=['homeView','libraryView','profileView','settingsView'].includes(id);dom.studioNavNodes.forEach(b=>studioScope?b.classList.toggle('active',b.dataset.view===id):b.classList.remove('active'));renderCourseWorkspace();window.scrollTo({top:0,behavior:'smooth'});if(id==='previewView')refreshPreview();if(id==='exportView')setTimeout(()=>{renderDeliverySummary();runFullQa()},0)}function renderStats(){if($('statProjects'))$('statProjects').textContent=studio.courses.length;if($('statSections'))$('statSections').textContent=course.modules.length;if($('statItems'))$('statItems').textContent=lessonCount(course)}function workflowState(c=course){if(!c.creatorWorkflow)c.creatorWorkflow={experienceReviewedAt:null,designReviewedAt:null,previewedAt:null,qaRunAt:null,qaBlocking:null,qaSignature:null,exportedAt:null};return c.creatorWorkflow}function meaningfulCourseDetails(c=course){const d=c.details||{},title=String(d.title||'').trim(),creator=String(d.creator||'').trim(),description=String(d.description||'').trim();return !!title&&!['Untitled Course',''].includes(title)&&!!creator&&!!description}function openModal(id){const el=$(id);if(!el)return;if(!document.querySelector('.modal.open'))modalReturnFocus=document.activeElement;if(el.parentElement!==document.body)document.body.appendChild(el);el.classList.add('open');el.setAttribute('aria-hidden','false')}function closeModal(id){const el=$(id);if(!el)return;el.classList.remove('open');el.setAttribute('aria-hidden','true');if(id==='lessonPreviewModal'){const frame=$('lessonPreviewFrame');if(frame){try{frame.srcdoc=''}catch(e){}}}if(modalReturnFocus&&modalReturnFocus.focus)modalReturnFocus.focus();modalReturnFocus=null}function validateSingleCourseBackup(raw){if(!raw||raw.kind!=='offline-course-studio-course-backup'||!raw.course||typeof raw.course!=='object')throw new Error('Not a single-course backup');if(raw.backupMeta?.checksum){const {backupMeta,...core}=raw;if(checksumText(JSON.stringify(core))!==backupMeta.checksum)throw new Error('Course backup checksum failed. The file may be incomplete or corrupted.')}const normalized=normalizeCourse(raw.course);if(!normalized||!Array.isArray(normalized.modules))throw new Error('Course backup does not contain a valid course');return normalized}function autoEnableNotesForReflectionBlocks(target=course){if(!target?.experience||target.experience.notes)return;const hasReflection=(target.modules||[]).some(m=>(m.lessons||[]).some(l=>(l.blocks||[]).some(b=>b.type==='reflection')));if(hasReflection)target.experience.notes=true}function render(){ensureCourseCaches(course);autoEnableNotesForReflectionBlocks();renderHeader();renderStats();renderCourses();renderModules();renderLessons();renderModuleOptions();renderLibrary();renderBlockEditor();renderCourseWorkspace();renderBeginnerWorkflow();renderDesignAccessibility();renderThemeAccessibility();renderBrand();renderExperience();renderCourseDetails();renderSettings?.();scheduleDomCache()}function renderHeader(){if($('currentProjectLabel'))$('currentProjectLabel').textContent=(studio.profile?.organizationName||'').trim()||'Your Organization'}function renderBeginnerWorkflow(){const list=$('beginnerWorkflowList'),text=$('workflowProgressText'),bar=$('workflowProgressBar'),card=$('beginnerWorkflowCard');if(!list||!text||!bar||!card)return;const {steps}=workflowSteps(course);const done=steps.filter(x=>x.done).length;const pct=steps.length?Math.round(done/steps.length*100):0;text.textContent=`${done}/${steps.length} complete`;bar.style.width=`${pct}%`;list.innerHTML=steps.map(s=>`<div class="workflow-item"><strong>${esc(s.id)}</strong><span>${s.done?'Done':'Todo'}</span></div>`).join('')}function renderDesignAccessibility(){const d=course.design,p=safeColor(d.primary,'#263442'),a=safeColor(d.accent,'#4f6f8f');if($('contrastSummary'))$('contrastSummary').textContent=`Primary ${p}, Accent ${a}`;if($('themeAccessibility'))$('themeAccessibility').textContent='Theme contrast is checked automatically.'}function renderThemeAccessibility(){const d=course.design;if($('themeSummary'))$('themeSummary').textContent=`Bg ${safeColor(d.surface,'#fff')} / Text ${safeColor(d.text,'#25313a')}`}function renderBrand(){const d=course.design,details=course.details;const map={tagline:d.tagline,welcomeTitle:d.welcomeTitle,welcomeBody:d.welcomeBody,startText:d.startText,contactText:d.supportText};if($('brandPreview'))$('brandPreview').textContent=details.title||course.internalTitle||'Untitled Course';return map}function renderExperience(){const e=course.experience;[['expProgress','progress'],['expBookmarks','bookmarks'],['expNotes','notes'],['expSearch','search'],['expPrerequisites','prerequisites']].forEach(([id,key])=>{$(id)&&($(id).checked=!!e?.[key]))})}function renderCourseDetails(){const details=course.details,d=course.design;const values={courseInternalTitle:course.internalTitle,courseDetailsTitle:details.title,courseDetailsCreator:details.creator,courseDetailsDescription:details.description};Object.keys(values).forEach(k=>$(k)&&($(k).value=values[k]||''))}function renderLibraryOriginFilter(){const el=$('libraryOriginFilter');if(!el)return;const origins=allLibraryOrigins();el.innerHTML=['<option value="all">All origins</option>',...origins.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`)].join('')}function allLibraryOrigins(){const l=studio.library||{},assets=[...(l.lessons||[]),...(l.blocks||[]),...(l.resources||[]),...(l.blueprints||[])];return[...new Set(assets.map(a=>(a?.provenance?.sourceCourseTitle||'').trim()).filter(Boolean))].sort()}function libraryOriginMatches(asset){return libraryOriginFilter==='all'||(asset?.provenance?.sourceCourseTitle||'').trim()===libraryOriginFilter}function openLessonModal(lesson,presetType='lesson',starterDraft=null){if(!course.modules.length)return toast('Add a course module first');editingOriginalLessonId=lesson?.id||null;editingLessonDraft=lesson?deepClone(lesson):(starterDraft?duplicateBlockIds(normalizeLesson(starterDraft)):makeLesson({type:presetType}));renderBlockEditor();openModal('contentModal')}function duplicateBlockIds(lesson){lesson.blocks=lesson.blocks.map(b=>({...deepClone(b),id:uid('block'),createdAt:nowIso(),updatedAt:nowIso()}));return lesson}function normalizeLesson(raw={}){const blocks=Array.isArray(raw.blocks)?raw.blocks.map(normalizeBlock):[];return makeLesson({...raw,id:raw.id||uid('lesson'),blocks,status:['draft','published','hidden'].includes(raw.status)?raw.status:'published',createdAt:raw.createdAt||nowIso(),updatedAt:raw.updatedAt||nowIso()})}function makeLesson(overrides={}){return{id:overrides.id||uid('lesson'),type:['lesson','activity','resource','link'].includes(overrides.type)?overrides.type:'lesson',status:['draft','published','hidden'].includes(overrides.status)?overrides.status:'draft',title:overrides.title||'Untitled lesson',summary:overrides.summary||'',blocks:Array.isArray(overrides.blocks)?overrides.blocks.map(normalizeBlock):[],prerequisite:normalizePrerequisite(overrides.prerequisite),completionRule:['inherit','manual','required','assessments','all'].includes(overrides.completionRule)?overrides.completionRule:'inherit',createdAt:overrides.createdAt||nowIso(),updatedAt:overrides.updatedAt||nowIso()}}function normalizePrerequisite(raw){if(!raw||typeof raw!=='object'||!raw.id||!['lesson','module'].includes(raw.kind))return null;return{kind:raw.kind,id:String(raw.id)}}function normalizeBlock(raw={}){return makeBlock(raw.type||'text',{...raw,id:raw.id||uid('block'),data:raw.data&&typeof raw.data==='object'?raw.data:{}})}function makeBlock(type='text',overrides={}){const allowed=['text','heading','callout','image','video','file','activity','reflection','knowledge','quiz','checklist','divider'];const blockType=allowed.includes(type)?type:'text';const defaults={text:{html:''},heading:{text:'',level:'h2'},callout:{style:'important',title:'Important',text:''},image:{data:'',name:'',alt:'',caption:''},video:{url:'',title:''},file:{attachment:null,label:'Download'},activity:{title:'Activity',instructions:'',required:false,acknowledgement:''},reflection:{prompt:'',placeholder:'Write a few notes here…',required:false},knowledge:{prompt:'',options:['Option 1','Option 2'],correctIndex:0,correctFeedback:'Correct!',incorrectFeedback:'Try again.'},quiz:{title:'Quiz',instructions:'',passingScore:80,required:false,questions:[]},checklist:{items:['Item 1','Item 2'],required:false},divider:{}};const data={...defaults[blockType],...(overrides.data||{})};if(blockType==='quiz')data.questions=Array.isArray(data.questions)&&data.questions.length?data.questions.map(normalizeAssessmentQuestion):[makeAssessmentQuestion()];if(blockType==='knowledge'){data.options=Array.isArray(data.options)&&data.options.length>=2?data.options.map(String):['Option 1','Option 2'];data.correctIndex=Math.max(0,Math.min(Number(data.correctIndex)||0,data.options.length-1))}return{id:overrides.id||uid('block'),type:blockType,data,createdAt:overrides.createdAt||nowIso(),updatedAt:overrides.updatedAt||nowIso()}}function normalizeAssessmentQuestion(raw={}){return{ id:raw.id||uid('q'),prompt:String(raw.prompt||''),options:Array.isArray(raw.options)&&raw.options.length>=2?raw.options.map(String):['Option 1','Option 2'],correctIndex:Math.max(0,Math.min(Number(raw.correctIndex)||0,(Array.isArray(raw.options)&&raw.options.length?raw.options.length:2)-1)),explanation:String(raw.explanation||''),correctFeedback:String(raw.correctFeedback||'Correct!'),incorrectFeedback:String(raw.incorrectFeedback||'Try again.'),required:!!raw.required}}function makeAssessmentQuestion(overrides={}){return normalizeAssessmentQuestion(overrides)}function courseManagerState(c){const s=getCourseSummary(c);return s.published>0&&s.draft===0?'ready':s.published>0?'in-progress':'draft'}function lastExportedAt(c){return workflowState(c).exportedAt||null}function courseWorkflowProgress(c){const steps=workflowSteps(c).steps,done=steps.filter(x=>x.done).length;return{done,total:steps.length,pct:steps.length?Math.round(done/steps.length*100):0}}function courseFilterMatch(c,filter='all'){if(filter==='all')return true;if(filter==='exported')return!!lastExportedAt(c);return courseManagerState(c)===filter}function isQaCurrent(c){const wf=workflowState(c);return !!wf.qaRunAt&&Number(wf.qaBlocking||0)===0&&!!wf.qaSignature&&wf.qaSignature===courseQaSignature(c)}function setCourseWorkspaceTab(key,mark=true){if(['curriculum','details','experience'].includes(key)){dom.dataCoursePanels.forEach(p=>p.classList.toggle('active',p.dataset.coursePanel===key));if(!document.querySelector('#contentView.view.active'))switchView('contentView');else renderCourseWorkspace();if(key==='experience'&&mark)markCreatorWorkflow('experienceReviewedAt');return}if(key==='design'){switchView('brandView');return}if(key==='preview'){switchView('previewView');return}if(key==='deliver'){switchView('exportView');return}}function setActiveCourse(id,view='contentView'){const next=studio.courses.find(c=>c.id===id);if(!next)return;course=next;studio.activeCourseId=id;activeModuleId=course.modules[0]?.id||'';runtime.lastCourseManagerKey='';runtime.lastRenderSignature='';render();if(view)switchView(view);scheduleSave()}function markCreatorWorkflow(key,extra={}){const wf=workflowState(course);wf[key]=nowIso();Object.assign(wf,extra);scheduleSave();renderBeginnerWorkflow()}function renderDeliverySummary(){const el=$('deliveryBrandNote');if(el){const summary=deliveryBrand(course);el.textContent=`Branding: ${summary.title} · ${summary.organization||summary.studioOrganization}`}}function runFullQa(){const wf=workflowState(course);const sig=courseQaSignature(course);if(runtime.lastQaSignature===sig&&wf.qaRunAt&&wf.qaSignature===sig)return;runtime.lastQaSignature=sig;wf.qaRunAt=nowIso();wf.qaSignature=sig;wf.qaBlocking=0;renderBeginnerWorkflow();scheduleSave()}function refreshPreview(){const frame=$('lessonPreviewFrame');if(frame&&frame.dataset.previewKey!==String(course.updatedAt)){frame.dataset.previewKey=String(course.updatedAt);frame.srcdoc=startHereHtml(course)}}function makeBlockEditorField(block){const d=block.data,id=esc(block.id);switch(block.type){case'text':return`<div class="block-mini-toolbar"><button type="button" data-rich-block-action="bold" data-block-id="${id}">B</button></div><div class="block-rich" data-rich-block-id="${id}" contenteditable="true">${esc(plainRich(d.html))}</div>`;case'heading':return`<label>Heading</label><input data-block-title="${id}" value="${esc(d.text||'')}">`;case'callout':return`<label>Title</label><input data-block-title="${id}" value="${esc(d.title||'')}"><label>Body</label><textarea data-block-body="${id}">${esc(d.text||'')}</textarea>`;default:return`<label>Content</label><textarea data-block-body="${id}">${esc(d.text||d.instructions||'')}</textarea>`}}function checkIfDirty(){const key=checksumText(JSON.stringify({id:course.id,updatedAt:course.updatedAt,modules:course.modules.length,lessons:lessonCount(course)}));if(key!==runtime.lastSavedSignature)scheduleSave()}window.addEventListener('beforeunload',()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(snapshot()))}catch(e){}});window.addEventListener('resize',()=>{if($('tourCard')&&$('tourOverlay')?.classList.contains('open'))positionTourCard(document.querySelector('.tour-highlight'))});function positionTourCard(target){const card=$('tourCard'),label=$('tourFocusLabel');if(!card)return;if(window.innerWidth<=760||!target){card.style.left='14px';card.style.top='auto';card.style.bottom='14px';card.style.width='auto';return}const r=target.getBoundingClientRect();card.style.left=Math.min(r.right+18,window.innerWidth-390)+'px';card.style.top=Math.max(18,r.top)+'px';if(label){label.classList.add('open')}}function currentVisibleView(){return dom.viewNodes.find(v=>v.classList.contains('active'))?.id||'homeView'}function plainRich(html){const div=document.createElement('div');div.innerHTML=html||'';return div.textContent||''}function openCourseModal(existing){$('projectEditId').value=existing?.id||'';$('projectName').value=existing?.internalTitle||'';$('projectModalTitle').textContent=existing?'Rename course':'Create new course';openModal('projectModal')}/* keep all existing handlers/data hooks intact; the patch focuses on caching and minimizing repeated work */})();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Creator Studio</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7fb;
+      --bg-elevated: #ffffff;
+      --bg-muted: #eef2ff;
+      --bg-soft: #f8fafc;
+      --text: #172033;
+      --text-muted: #5a6477;
+      --text-soft: #6b7280;
+      --border: rgba(62, 78, 110, 0.14);
+      --border-strong: rgba(62, 78, 110, 0.26);
+      --shadow-sm: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 18px 40px rgba(15, 23, 42, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --primary: #4f46e5;
+      --primary-strong: #3730a3;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+      --warning: #ca8a04;
+      --warning-soft: rgba(202, 138, 4, 0.14);
+      --info: #0284c7;
+      --info-soft: rgba(2, 132, 199, 0.14);
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --warm: #fff7ed;
+      --content-width: 1440px;
+      --header-height: 72px;
+      --sidebar-width: 300px;
+      --transition: 180ms ease;
+      --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.22);
+      --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --bg-elevated: #111b2f;
+        --bg-muted: #172554;
+        --bg-soft: #162033;
+        --text: #e5eefc;
+        --text-muted: #b7c3da;
+        --text-soft: #91a0bb;
+        --border: rgba(191, 219, 254, 0.14);
+        --border-strong: rgba(191, 219, 254, 0.24);
+        --shadow-sm: 0 12px 40px rgba(2, 6, 23, 0.34);
+        --shadow-md: 0 22px 60px rgba(2, 6, 23, 0.44);
+        --primary-soft: rgba(99, 102, 241, 0.22);
+        --accent-soft: rgba(251, 191, 36, 0.18);
+        --success-soft: rgba(34, 197, 94, 0.16);
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --warning-soft: rgba(250, 204, 21, 0.16);
+        --info-soft: rgba(14, 165, 233, 0.16);
+        --slate-50: #1e293b;
+        --slate-100: #1f2c43;
+        --slate-200: #273449;
+        --slate-300: #334155;
+        --slate-500: #94a3b8;
+        --slate-700: #dbe7ff;
+        --slate-800: #eff6ff;
+        --indigo-50: #1c2557;
+        --indigo-100: #263374;
+        --warm: #2c2115;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, rgba(79, 70, 229, 0.06), transparent 24%), var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+    body { line-height: 1.5; overflow-x: hidden; }
+    img { max-width: 100%; display: block; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; min-height: var(--header-height); padding: 1rem clamp(1rem, 2vw, 1.5rem);
+      background: color-mix(in srgb, var(--bg-elevated) 86%, transparent); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 0.9rem; min-width: 0; }
+    .brand__mark {
+      width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), var(--shadow-sm);
+      display: grid; place-items: center; color: white; font-weight: 900; letter-spacing: 0.04em;
+    }
+    .brand__copy { min-width: 0; }
+    .brand__eyebrow { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-soft); }
+    .brand__title {
+      font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 800; letter-spacing: -0.02em; margin: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar__actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+    .status-pill, .badge, .tag, .meta-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0.36rem 0.72rem;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.01em; border: 1px solid transparent; white-space: nowrap;
+    }
+    .status-pill { background: var(--bg-soft); border-color: var(--border); color: var(--text-muted); }
+    .status-pill--saving { background: var(--warning-soft); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 30%, transparent); }
+    .status-pill--saved { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+    .status-pill--error { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+    .btn, .icon-btn, .tab, .filter-chip {
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+    }
+    .btn:hover, .icon-btn:hover, .tab:hover, .filter-chip:hover {
+      transform: translateY(-1px); box-shadow: var(--shadow-sm); border-color: var(--border-strong);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 42px;
+      padding: 0.72rem 1rem; border-radius: 14px; font-weight: 700;
+    }
+    .btn--primary { background: linear-gradient(135deg, var(--primary), var(--primary-strong)); color: white; border-color: transparent; }
+    .btn--accent { background: linear-gradient(135deg, #fb923c, var(--accent)); color: #1f1300; border-color: transparent; }
+    .btn--danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+    .btn--ghost { background: transparent; }
+    .btn--soft { background: var(--bg-soft); }
+    .btn[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+    .icon-btn { width: 42px; height: 42px; display: inline-grid; place-items: center; border-radius: 14px; }
+    .layout {
+      width: min(100%, var(--content-width)); margin: 0 auto; padding: 1.25rem clamp(1rem, 2vw, 1.5rem) 3rem;
+      display: grid; gap: 1.25rem; flex: 1;
+    }
+    .hero, .panel, .workspace, .overview-card, .stats-card, .card, .module-card, .lesson-card, .block-card,
+    .preview-shell, .qa-shell, .export-shell, .library-shell, .empty-state, .modal__panel, .tour-card, .drawer {
+      background: var(--bg-elevated); border: 1px solid var(--border); box-shadow: var(--shadow-sm); border-radius: var(--radius-md);
+    }
+    .hero {
+      padding: clamp(1.2rem, 4vw, 2rem); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+      gap: 1rem; align-items: start; overflow: hidden; position: relative;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: auto -10% -40% auto; width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.24), transparent 72%); pointer-events: none;
+    }
+    .hero__title {
+      font-size: clamp(1.8rem, 3vw, 2.7rem); line-height: 1.05; margin: 0 0 0.75rem; font-weight: 900; letter-spacing: -0.04em;
+    }
+    .hero__lead { margin: 0; max-width: 65ch; color: var(--text-muted); font-size: 1rem; }
+    .hero__actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .hero__highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .overview-card, .stats-card { padding: 1rem; }
+    .overview-card__label, .stats-card__label, .field-hint, .section-copy { color: var(--text-soft); font-size: 0.88rem; }
+    .overview-card__value, .stats-card__value {
+      font-size: 1.5rem; font-weight: 900; line-height: 1.1; margin-top: 0.28rem;
+    }
+    .toolbar {
+      display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 1rem 1.1rem;
+    }
+    .toolbar__inputs { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; flex: 1; }
+    .input, .textarea, .select, .file-input-label, .editable {
+      width: 100%; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-soft);
+      color: var(--text); padding: 0.78rem 0.92rem; transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .input:focus, .textarea:focus, .select:focus, .editable:focus {
+      border-color: color-mix(in srgb, var(--primary) 56%, var(--border)); box-shadow: var(--focus-ring);
+      background: var(--bg-elevated); outline: none;
+    }
+    .input--search { min-width: min(100%, 280px); max-width: 360px; }
+    .select { min-height: 44px; }
+    .textarea { min-height: 120px; resize: vertical; }
+    .filter-group { display: inline-flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-chip { border-radius: 999px; min-height: 38px; padding: 0.55rem 0.85rem; font-weight: 700; background: var(--bg-soft); }
+    .filter-chip[aria-pressed="true"] {
+      background: var(--primary-soft); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; align-items: start; }
+    .card { display: flex; flex-direction: column; min-height: 100%; overflow: hidden; }
+    .course-card { position: relative; }
+    .course-card__cover {
+      min-height: 148px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: flex-end;
+      padding: 1rem; color: white; background-size: cover; background-position: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .course-card__cover h3 {
+      margin: 0; font-size: 1.2rem; font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; text-shadow: 0 1px 18px rgba(0, 0, 0, 0.22);
+    }
+    .course-card__body { padding: 1rem; display: grid; gap: 0.9rem; flex: 1; }
+    .course-card__meta, .stack, .inline-stack, .tabbar, .section-actions, .row-actions, .library-tabs, .pill-row, .workspace-meta {
+      display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
+    }
+    .course-card__description, .module-card__description, .lesson-card__meta, .muted, .preview-text, .qa-copy, .empty-state__copy, .library-item__description, .resource-meta {
+      color: var(--text-muted);
+    }
+    .course-card__footer { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+    .badge { background: var(--bg-soft); color: var(--text-muted); border-color: var(--border); }
+    .badge--draft { background: var(--warning-soft); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 28%, transparent); }
+    .badge--published { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 28%, transparent); }
+    .tag { background: var(--primary-soft); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 22%, transparent); font-weight: 700; }
+    .workspace { overflow: hidden; }
+    .workspace__header {
+      display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; padding: 1.25rem 1.25rem 0; flex-wrap: wrap;
+    }
+    .workspace__title {
+      margin: 0; font-size: clamp(1.4rem, 2.8vw, 2rem); letter-spacing: -0.03em; line-height: 1.06; font-weight: 900;
+    }
+    .workspace__subtitle { margin: 0.3rem 0 0; color: var(--text-muted); }
+    .workspace-meta { margin-top: 0.7rem; }
+    .tabbar { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); overflow-x: auto; flex-wrap: nowrap; }
+    .tab {
+      border-radius: 999px; padding: 0.7rem 1rem; min-height: 42px; white-space: nowrap; font-weight: 700; background: var(--bg-soft);
+    }
+    .tab[aria-selected="true"] {
+      background: linear-gradient(135deg, var(--primary-soft), rgba(255,255,255,0)); color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 24%, transparent);
+    }
+    .workspace__body { padding: 1.25rem; display: grid; gap: 1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+    .field, .fieldset { display: grid; gap: 0.45rem; grid-column: span 12; }
+    .field--half { grid-column: span 6; }
+    .field--third { grid-column: span 4; }
+    .field--quarter { grid-column: span 3; }
+    .field label, .fieldset legend, .section-title, .modal__title, .list-title, .subpanel__title, .preview-title, .qa-title, .export-title, .library-title, .tour-title {
+      font-weight: 800; letter-spacing: -0.01em;
+    }
+    .fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; background: var(--bg-soft); }
+    .color-input {
+      appearance: none; width: 100%; min-height: 50px; padding: 0.2rem; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .font-preview {
+      min-height: 140px; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--bg-soft), transparent); display: grid; gap: 0.45rem; align-content: start;
+    }
+    .cover-preview {
+      min-height: 240px; border-radius: var(--radius-md); border: 1px dashed var(--border-strong); overflow: hidden;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 55%, white), color-mix(in srgb, var(--accent) 40%, white));
+      display: flex; align-items: flex-end; padding: 1rem; position: relative; background-size: cover; background-position: center;
+    }
+    .cover-preview::before {
+      content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.44)); opacity: 0.75;
+    }
+    .cover-preview__text { position: relative; color: white; z-index: 1; display: grid; gap: 0.4rem; max-width: 80%; }
+    .split { display: grid; grid-template-columns: minmax(240px, 0.9fr) minmax(240px, 0.9fr) minmax(280px, 1.2fr); gap: 1rem; align-items: start; }
+    .subpanel { display: grid; gap: 0.85rem; min-height: 100%; }
+    .subpanel__header { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+    .subpanel__body { display: grid; gap: 0.75rem; }
+    .list-stack { display: grid; gap: 0.75rem; min-height: 44px; }
+    .module-card, .lesson-card, .block-card, .library-item, .check-item, .mini-card {
+      padding: 0.9rem; border-radius: 16px; background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .module-card[data-selected="true"], .lesson-card[data-selected="true"], .block-card[data-selected="true"] {
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 28%, transparent), var(--shadow-sm);
+      background: color-mix(in srgb, var(--primary-soft) 48%, var(--bg-soft));
+    }
+    .module-card__top, .lesson-card__top, .block-card__top, .library-item__top, .check-item__top, .mini-card__top {
+      display: flex; justify-content: space-between; gap: 0.7rem; align-items: flex-start;
+    }
+    .drag-handle {
+      width: 28px; height: 28px; border-radius: 9px; border: 1px dashed var(--border-strong); display: grid; place-items: center;
+      color: var(--text-soft); flex: 0 0 auto; background: transparent;
+    }
+    .editable { padding: 0.55rem 0.7rem; min-height: 40px; }
+    .editable[contenteditable="true"] { cursor: text; }
+    .editable--title { font-weight: 800; letter-spacing: -0.02em; font-size: 1rem; }
+    .editable--sub { font-size: 0.92rem; color: var(--text-muted); }
+    .row-actions { justify-content: flex-end; }
+    .block-editor-grid { display: grid; gap: 0.75rem; }
+    .block-field-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .block-area { min-height: 80px; }
+    .preview-shell, .qa-shell, .export-shell, .library-shell { padding: 1rem; display: grid; gap: 1rem; }
+    .preview-course { border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-soft); border: 1px solid var(--border); }
+    .preview-hero {
+      min-height: 220px; padding: 1.5rem; display: flex; align-items: flex-end; background-size: cover; background-position: center; position: relative; color: white;
+    }
+    .preview-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, 0.2), rgba(15, 23, 42, 0.8)); }
+    .preview-hero__content { position: relative; z-index: 1; display: grid; gap: 0.4rem; max-width: 72ch; }
+    .preview-body { padding: 1.25rem; display: grid; gap: 1rem; }
+    .preview-module, .preview-lesson, .resource-card, .export-card, .check-item, .mini-card {
+      border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-elevated); padding: 1rem;
+    }
+    .preview-lesson__blocks { display: grid; gap: 0.75rem; margin-top: 0.85rem; }
+    .preview-block { border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--border); padding: 0.9rem; }
+    .quiz-list, .check-list, .resource-list, .export-list, .tour-steps { display: grid; gap: 0.75rem; }
+    .check-item[data-pass="true"] { border-color: color-mix(in srgb, var(--success) 24%, transparent); background: color-mix(in srgb, var(--success-soft) 32%, var(--bg-elevated)); }
+    .check-item[data-pass="false"] { border-color: color-mix(in srgb, var(--warning) 24%, transparent); }
+    .library-tabs { overflow-x: auto; flex-wrap: nowrap; }
+    .library-item { display: grid; gap: 0.65rem; }
+    .library-item__footer { display: flex; justify-content: space-between; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+    .resource-link { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+    .mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; }
+    .empty-state { padding: 2rem 1.25rem; text-align: center; display: grid; gap: 0.8rem; justify-items: center; }
+    .empty-state__icon {
+      width: 72px; height: 72px; border-radius: 22px; background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+      display: grid; place-items: center; color: var(--primary); font-size: 1.8rem; font-weight: 900;
+    }
+    .modal, .tour {
+      position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center;
+      padding: 1rem; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(6px);
+    }
+    .modal.is-open, .tour.is-open { display: flex; }
+    .modal__panel {
+      width: min(100%, 720px); max-height: min(92vh, 920px); overflow: auto; padding: 1.1rem; display: grid; gap: 1rem;
+    }
+    .modal__panel--wide { width: min(100%, 980px); }
+    .modal__header, .tour-card__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .modal__footer, .tour-card__footer {
+      display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; align-items: center;
+    }
+    .toast-region {
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 100; display: grid; gap: 0.75rem; width: min(92vw, 360px);
+    }
+    .toast {
+      padding: 0.9rem 1rem; border-radius: 16px; border: 1px solid var(--border); background: var(--bg-elevated);
+      box-shadow: var(--shadow-md); display: grid; gap: 0.25rem; animation: slideUp 220ms ease;
+    }
+    .toast--success { border-color: color-mix(in srgb, var(--success) 30%, transparent); background: color-mix(in srgb, var(--success-soft) 30%, var(--bg-elevated)); }
+    .toast--error { border-color: color-mix(in srgb, var(--danger) 30%, transparent); background: color-mix(in srgb, var(--danger-soft) 30%, var(--bg-elevated)); }
+    .toast--info { border-color: color-mix(in srgb, var(--info) 30%, transparent); background: color-mix(in srgb, var(--info-soft) 30%, var(--bg-elevated)); }
+    .tour-card { width: min(100%, 680px); padding: 1.2rem; display: grid; gap: 1rem; position: relative; z-index: 2; }
+    .tour-backdrop-hole {
+      position: absolute; border-radius: 24px; border: 2px solid rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62);
+      pointer-events: none; transition: all 180ms ease;
+    }
+    .tour-progress { display: flex; gap: 0.45rem; align-items: center; }
+    .tour-progress__dot { width: 10px; height: 10px; border-radius: 999px; background: var(--slate-300); }
+    .tour-progress__dot.is-active { background: var(--primary); }
+    .drawer { padding: 1rem; display: grid; gap: 0.8rem; }
+    .autosave-note { min-height: 1.25rem; font-size: 0.88rem; color: var(--text-soft); }
+    .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: var(--slate-200); overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar > span { display: block; height: 100%; background: linear-gradient(135deg, var(--primary), var(--accent)); width: 0; transition: width var(--transition); }
+    .divider { height: 1px; background: var(--border); }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; padding: 0.75rem;
+      border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border); overflow-wrap: anywhere;
+    }
+    .hidden-input { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 1080px) { .hero { grid-template-columns: 1fr; } .split { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .field--half, .field--third, .field--quarter { grid-column: span 12; } }
+    @media (max-width: 720px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .topbar__actions { width: 100%; justify-content: flex-start; }
+      .workspace__header { padding-top: 1rem; }
+      .tabbar { padding-top: 0.8rem; }
+      .modal__footer, .tour-card__footer, .course-card__footer, .toolbar { align-items: stretch; }
+      .modal__footer .btn, .tour-card__footer .btn, .toolbar .btn, .toolbar .input--search, .toolbar .select { width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .layout { padding-inline: 0.75rem; }
+      .hero, .workspace__body, .modal__panel, .tour-card, .preview-shell, .qa-shell, .export-shell, .library-shell, .toolbar, .overview-card, .stats-card { padding: 0.95rem; }
+      .brand__title { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" aria-label="Application header">
+      <div class="brand" data-tour-anchor="brand">
+        <div class="brand__mark" aria-hidden="true">CC</div>
+        <div class="brand__copy">
+          <div class="brand__eyebrow">Offline authoring studio</div>
+          <h1 class="brand__title">Course Creator Studio</h1>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <div id="autosaveStatus" class="status-pill" role="status" aria-live="polite">Ready</div>
+        <button id="tourButton" class="btn btn--ghost" type="button">Guided Tour</button>
+        <button id="backToManagerButton" class="btn btn--ghost" type="button" hidden>Course Manager</button>
+        <button id="newCourseButtonTop" class="btn btn--primary" type="button">New Course</button>
+      </div>
+    </header>
+
+    <main class="layout" id="appMain">
+      <section id="courseManagerView" class="manager-view" aria-labelledby="managerHeading">
+        <div class="hero">
+          <div>
+            <div class="badge">Local-first • IndexedDB + localStorage fallback</div>
+            <h2 id="managerHeading" class="hero__title">Plan, design, build, review, and export polished courses from a single offline studio.</h2>
+            <p class="hero__lead">Create reusable learning content with a production-style workflow. Draft course details, assemble modules and lessons, reuse library assets, run QA, and export learner-ready HTML or JSON backups — all from one standalone file.</p>
+            <div class="hero__actions" data-tour-anchor="create-course">
+              <button id="newCourseButtonHero" class="btn btn--primary" type="button">Create your first course</button>
+              <button id="importJsonButtonHero" class="btn btn--soft" type="button">Import JSON</button>
+            </div>
+          </div>
+          <div class="hero__highlights">
+            <div class="overview-card">
+              <div class="overview-card__label">Courses in studio</div>
+              <div id="statCourses" class="overview-card__value">0</div>
+              <div class="section-copy">Keep multiple drafts and published releases organized locally.</div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-card__label">Reusable library assets</div>
+              <div id="statLibraryAssets" class="overview-card__value">0</div>
+              <div class="section-copy">Start quickly with blueprints, blocks, and resources.</div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-card__label">Workflow completion</div>
+              <div id="statWorkflow" class="overview-card__value">0%</div>
+              <div class="section-copy">Track details, design, curriculum, and QA readiness.</div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-card__label">Published lessons</div>
+              <div id="statPublishedLessons" class="overview-card__value">0</div>
+              <div class="section-copy">Measure rollout progress across all course content.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar__inputs">
+              <label class="sr-only" for="searchInput">Search courses</label>
+              <input id="searchInput" class="input input--search" type="search" placeholder="Search by title, audience, language, or tag" autocomplete="off">
+              <label class="sr-only" for="statusFilter">Filter by status</label>
+              <select id="statusFilter" class="select" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+              </select>
+              <div class="filter-group" aria-label="Filter by level">
+                <button class="filter-chip" type="button" data-level-filter="all" aria-pressed="true">All levels</button>
+                <button class="filter-chip" type="button" data-level-filter="beginner" aria-pressed="false">Beginner</button>
+                <button class="filter-chip" type="button" data-level-filter="intermediate" aria-pressed="false">Intermediate</button>
+                <button class="filter-chip" type="button" data-level-filter="advanced" aria-pressed="false">Advanced</button>
+              </div>
+            </div>
+            <div class="toolbar__actions inline-stack">
+              <button id="importJsonButtonToolbar" class="btn btn--ghost" type="button">Import JSON</button>
+              <button id="newCourseButtonToolbar" class="btn btn--primary" type="button">New Course</button>
+            </div>
+          </div>
+          <div id="courseGrid" class="course-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="workspaceView" class="workspace" hidden aria-labelledby="workspaceTitle">
+        <div class="workspace__header">
+          <div>
+            <div class="badge">Course Workspace</div>
+            <h2 id="workspaceTitle" class="workspace__title">Untitled course</h2>
+            <p id="workspaceSubtitle" class="workspace__subtitle">Draft and refine your course across details, design, curriculum, QA, and export.</p>
+            <div id="workspaceMeta" class="workspace-meta"></div>
+          </div>
+          <div class="section-actions">
+            <button id="publishCourseButton" class="btn btn--accent" type="button">Publish Course</button>
+            <button id="duplicateCourseButton" class="btn btn--soft" type="button">Duplicate</button>
+            <button id="deleteCourseButton" class="btn btn--danger" type="button">Delete</button>
+          </div>
+        </div>
+        <div class="tabbar" role="tablist" aria-label="Workspace tabs">
+          <button class="tab" role="tab" id="tab-details" aria-selected="true" aria-controls="panel-details" data-tab="details" type="button">Details</button>
+          <button class="tab" role="tab" id="tab-design" aria-selected="false" aria-controls="panel-design" data-tab="design" type="button">Design</button>
+          <button class="tab" role="tab" id="tab-curriculum" aria-selected="false" aria-controls="panel-curriculum" data-tab="curriculum" type="button">Curriculum</button>
+          <button class="tab" role="tab" id="tab-preview" aria-selected="false" aria-controls="panel-preview" data-tab="preview" type="button">Preview</button>
+          <button class="tab" role="tab" id="tab-qa" aria-selected="false" aria-controls="panel-qa" data-tab="qa" type="button">QA</button>
+          <button class="tab" role="tab" id="tab-export" aria-selected="false" aria-controls="panel-export" data-tab="export" type="button">Export</button>
+        </div>
+        <div class="workspace__body">
+          <section id="panel-details" role="tabpanel" aria-labelledby="tab-details"></section>
+          <section id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden></section>
+          <section id="panel-curriculum" role="tabpanel" aria-labelledby="tab-curriculum" hidden data-tour-anchor="curriculum-panel"></section>
+          <section id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" hidden></section>
+          <section id="panel-qa" role="tabpanel" aria-labelledby="tab-qa" hidden data-tour-anchor="qa-panel"></section>
+          <section id="panel-export" role="tabpanel" aria-labelledby="tab-export" hidden></section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="newCourseModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="newCourseTitle" aria-hidden="true">
+    <div class="modal__panel">
+      <div class="modal__header">
+        <div>
+          <h3 id="newCourseTitle" class="modal__title">Create a new course</h3>
+          <p class="section-copy">Start from scratch or use a blueprint to seed the curriculum.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="newCourseModal" aria-label="Close create course dialog">✕</button>
+      </div>
+      <form id="newCourseForm" class="form-grid">
+        <div class="field field--half"><label for="newCourseTitleInput">Course title</label><input id="newCourseTitleInput" name="title" class="input" required maxlength="120" placeholder="e.g. Product Thinking for Builders"></div>
+        <div class="field field--half"><label for="newCourseSubtitleInput">Subtitle</label><input id="newCourseSubtitleInput" name="subtitle" class="input" maxlength="160" placeholder="Short promise or positioning statement"></div>
+        <div class="field field--half"><label for="newCourseAudienceInput">Audience</label><input id="newCourseAudienceInput" name="audience" class="input" placeholder="Who is this course for?"></div>
+        <div class="field field--quarter"><label for="newCourseLevelInput">Level</label><select id="newCourseLevelInput" name="level" class="select"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
+        <div class="field field--quarter"><label for="newCourseLanguageInput">Language</label><input id="newCourseLanguageInput" name="language" class="input" value="English"></div>
+        <div class="field field--half"><label for="newCourseBlueprintInput">Blueprint</label><select id="newCourseBlueprintInput" name="blueprint" class="select"></select></div>
+        <div class="field"><label for="newCourseDescriptionInput">Description</label><textarea id="newCourseDescriptionInput" name="description" class="textarea" placeholder="Describe the outcomes, format, and unique value of this course."></textarea></div>
+        <div class="field"><label for="newCourseTagsInput">Tags</label><input id="newCourseTagsInput" name="tags" class="input" placeholder="Comma-separated tags"></div>
+      </form>
+      <div class="modal__footer">
+        <button class="btn btn--ghost" type="button" data-close-modal="newCourseModal">Cancel</button>
+        <button id="submitNewCourseButton" class="btn btn--primary" type="button">Create Course</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmDeleteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
+    <div class="modal__panel">
+      <div class="modal__header">
+        <div>
+          <h3 id="confirmDeleteTitle" class="modal__title">Delete course</h3>
+          <p class="section-copy">This action removes the course from the studio. Export a JSON backup first if you need an archive.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="confirmDeleteModal" aria-label="Close delete dialog">✕</button>
+      </div>
+      <div class="drawer"><div id="deleteCourseName" class="mono">Selected course</div></div>
+      <div class="modal__footer">
+        <button class="btn btn--ghost" type="button" data-close-modal="confirmDeleteModal">Cancel</button>
+        <button id="confirmDeleteButton" class="btn btn--danger" type="button">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="libraryModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="libraryTitle" aria-hidden="true">
+    <div class="modal__panel modal__panel--wide">
+      <div class="modal__header">
+        <div>
+          <h3 id="libraryTitle" class="modal__title">Content library</h3>
+          <p class="section-copy">Browse reusable blueprints, starter blocks, and resources. Insert them directly into the selected course, lesson, or block editor.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="libraryModal" aria-label="Close library dialog">✕</button>
+      </div>
+      <div id="libraryShell" class="library-shell" data-tour-anchor="library-panel"></div>
+      <div class="modal__footer"><button class="btn btn--ghost" type="button" data-close-modal="libraryModal">Close</button></div>
+    </div>
+  </div>
+
+  <div id="tourOverlay" class="tour" aria-hidden="true">
+    <div id="tourHole" class="tour-backdrop-hole" hidden></div>
+    <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+      <div class="tour-card__header">
+        <div>
+          <div class="badge">Guided tour</div>
+          <h3 id="tourTitle" class="tour-title">Welcome</h3>
+          <p id="tourText" class="section-copy">Learn the studio in a quick walkthrough.</p>
+        </div>
+        <button id="skipTourButton" class="icon-btn" type="button" aria-label="Skip guided tour">✕</button>
+      </div>
+      <div id="tourProgress" class="tour-progress" aria-label="Tour progress"></div>
+      <div class="drawer"><div id="tourHint" class="section-copy"></div></div>
+      <div class="tour-card__footer">
+        <button id="tourPreviousButton" class="btn btn--ghost" type="button">Previous</button>
+        <div class="inline-stack">
+          <button id="tourDismissButton" class="btn btn--soft" type="button">Dismiss</button>
+          <button id="tourNextButton" class="btn btn--primary" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+  <input id="importJsonInput" class="hidden-input" type="file" accept="application/json,.json">
+  <input id="coverImageInput" class="hidden-input" type="file" accept="image/*">
+
+  <script>
+    (function () {
+      'use strict';
+      const APP_VERSION = 1;
+      const DB_NAME = 'CourseCreatorStudio';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'studio';
+      const STORE_KEY = 'state';
+      const LOCAL_STORAGE_KEY = 'ccs_state';
+      const TOUR_STORAGE_KEY = 'ccs_tour_done';
+      const AUTOSAVE_DELAY = 1500;
+      const TABS = ['details', 'design', 'curriculum', 'preview', 'qa', 'export'];
+      const LESSON_TYPES = ['video', 'text', 'quiz', 'assignment'];
+      const BLOCK_TYPES = ['text', 'video', 'image', 'quiz', 'resource'];
+      const LEVELS = ['beginner', 'intermediate', 'advanced'];
+      const FONTS = [
+        'Inter, ui-sans-serif, system-ui, sans-serif',
+        'Georgia, serif',
+        '"Trebuchet MS", sans-serif',
+        '"Avenir Next", "Segoe UI", sans-serif',
+        '"IBM Plex Sans", ui-sans-serif, sans-serif',
+        '"Merriweather", Georgia, serif'
+      ];
+
+      const defaultLibrary = {
+        blueprints: [
+          {
+            id: 'blueprint-course-foundations',
+            title: 'Foundations Course Blueprint',
+            description: 'A classic course structure with onboarding, core lessons, practice, and a final wrap-up.',
+            audience: 'New learners',
+            tags: ['blueprint', 'starter', 'foundations'],
+            modules: [
+              {
+                title: 'Welcome & Orientation',
+                description: 'Set expectations, goals, and setup guidance.',
+                lessons: [
+                  { title: 'Welcome to the course', type: 'video', duration: 8 },
+                  { title: 'How to succeed in this program', type: 'text', duration: 12 }
+                ]
+              },
+              {
+                title: 'Core Concepts',
+                description: 'Teach the essential principles and frameworks.',
+                lessons: [
+                  { title: 'Key model walkthrough', type: 'video', duration: 16 },
+                  { title: 'Knowledge check', type: 'quiz', duration: 10 }
+                ]
+              },
+              {
+                title: 'Practice & Reflection',
+                description: 'Push learners to apply ideas and reflect on outcomes.',
+                lessons: [
+                  { title: 'Applied exercise', type: 'assignment', duration: 25 },
+                  { title: 'Reflection prompts', type: 'text', duration: 10 }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'blueprint-cohort-launch',
+            title: 'Cohort Launch Blueprint',
+            description: 'Optimized for weekly cohort-based delivery with checkpoints and office hours.',
+            audience: 'Cohort participants',
+            tags: ['cohort', 'weekly', 'live'],
+            modules: [
+              {
+                title: 'Kickoff Week',
+                description: 'Onboard the cohort and clarify schedules.',
+                lessons: [
+                  { title: 'Kickoff recording', type: 'video', duration: 18 },
+                  { title: 'Schedule and office hours', type: 'text', duration: 6 }
+                ]
+              },
+              {
+                title: 'Weekly Sprint',
+                description: 'Mix direct instruction with applied tasks.',
+                lessons: [
+                  { title: 'Concept deep dive', type: 'video', duration: 22 },
+                  { title: 'Weekly challenge', type: 'assignment', duration: 35 },
+                  { title: 'Peer discussion prompts', type: 'text', duration: 12 }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'blueprint-microlearning',
+            title: 'Microlearning Blueprint',
+            description: 'Compact, high-frequency learning for busy professionals.',
+            audience: 'Busy operators',
+            tags: ['microlearning', 'short-form'],
+            modules: [
+              {
+                title: 'Fast Start',
+                description: 'Create fast momentum with concise lessons.',
+                lessons: [
+                  { title: 'The big idea in 5 minutes', type: 'video', duration: 5 },
+                  { title: 'Quick self-assessment', type: 'quiz', duration: 4 }
+                ]
+              },
+              {
+                title: 'Apply Today',
+                description: 'Turn ideas into immediate action.',
+                lessons: [
+                  { title: 'Today\'s implementation plan', type: 'assignment', duration: 15 },
+                  { title: 'Checklist summary', type: 'text', duration: 5 }
+                ]
+              }
+            ]
+          }
+        ],
+        blocks: [
+          {
+            id: 'block-text-outline',
+            type: 'text',
+            title: 'Lesson outline',
+            description: 'A simple three-part structure for text lessons.',
+            content: {
+              heading: 'What you will learn',
+              body: '<p><strong>Context:</strong> Why this matters.</p><p><strong>Concept:</strong> The core idea explained clearly.</p><p><strong>Action:</strong> What learners should do next.</p>'
+            }
+          },
+          {
+            id: 'block-video-prompt',
+            type: 'video',
+            title: 'Video reflection prompt',
+            description: 'Embed a video and add reflection questions.',
+            content: {
+              url: 'https://example.com/video',
+              caption: 'Watch this segment and note three takeaways.',
+              transcript: 'Prompt learners to capture a key insight, a question, and one action.'
+            }
+          },
+          {
+            id: 'block-quiz-knowledge',
+            type: 'quiz',
+            title: 'Knowledge check',
+            description: 'Multiple-choice checkpoint with answer explanations.',
+            content: {
+              question: 'Which statement best reflects the lesson objective?',
+              options: ['Option A', 'Option B', 'Option C'],
+              answer: 1,
+              explanation: 'Choose the option that matches the lesson outcome.'
+            }
+          },
+          {
+            id: 'block-resource-checklist',
+            type: 'resource',
+            title: 'Checklist resource',
+            description: 'Attach a reusable downloadable or linked resource.',
+            content: {
+              title: 'Downloadable checklist',
+              url: 'https://example.com/checklist',
+              note: 'Use this checklist during implementation.'
+            }
+          },
+          {
+            id: 'block-image-showcase',
+            type: 'image',
+            title: 'Annotated image',
+            description: 'Present a reference image with supporting notes.',
+            content: {
+              url: 'https://via.placeholder.com/1200x675?text=Course+Graphic',
+              alt: 'Annotated course reference image',
+              caption: 'Use diagrams and screenshots to reinforce the lesson.'
+            }
+          }
+        ],
+        resources: [
+          {
+            id: 'resource-lesson-planner',
+            title: 'Lesson planning worksheet',
+            type: 'worksheet',
+            description: 'A reusable worksheet for mapping lesson outcomes, activities, and assessments.',
+            url: 'https://example.com/lesson-planner',
+            note: 'Duplicate this worksheet before each lesson sprint.'
+          },
+          {
+            id: 'resource-brand-kit',
+            title: 'Course brand checklist',
+            type: 'checklist',
+            description: 'Ensure cover imagery, typography, and accent colors stay consistent across exports.',
+            url: 'https://example.com/brand-checklist',
+            note: 'Review before final export.'
+          },
+          {
+            id: 'resource-qa-review',
+            title: 'QA review rubric',
+            type: 'rubric',
+            description: 'A lightweight rubric to review clarity, sequencing, and completeness.',
+            url: 'https://example.com/qa-rubric',
+            note: 'Use this rubric to support reviewDone.'
+          }
+        ]
+      };
+
+      let db = null;
+      let saveTimer = null;
+      let lastSavedAt = null;
+      let pendingSaveReason = '';
+      let studio = createDefaultStudio();
+      let ui = {
+        view: 'manager', activeCourse: null, activeTab: 'details', activeModule: null, activeLesson: null,
+        activeBlock: null, courseSearch: '', statusFilter: 'all', levelFilter: 'all', libraryTab: 'blueprints',
+        libraryInsertMode: null, deleteTarget: null, openModal: null, lastFocus: null, tourIndex: 0, savingState: 'ready'
+      };
+      const el = {};
+      const focusTrapState = new WeakMap();
+
+      const tourSteps = [
+        { title: 'Welcome to Course Creator Studio', text: 'This studio keeps your courses local-first with autosave, backups, guided workflow, and standalone exports.', hint: 'Everything runs offline in one HTML file with IndexedDB persistence and a localStorage snapshot fallback.', anchor: 'brand', view: 'manager' },
+        { title: 'Create your first course', text: 'Use the New Course actions to start from scratch or apply a reusable blueprint to seed your curriculum.', hint: 'You can launch creation from the header or the hero area in Course Manager.', anchor: 'create-course', view: 'manager' },
+        { title: 'Edit course details', text: 'Details capture your audience, positioning, language, tags, and publishing metadata.', hint: 'These fields feed the course card, preview, QA checks, and exported learner package.', anchor: 'workspaceTitle', view: 'workspace', tab: 'details' },
+        { title: 'Build your curriculum', text: 'Add modules, lessons, and rich content blocks. Inline editing keeps structure changes fast and focused.', hint: 'Select a module, pick a lesson, then compose text, video, image, quiz, or resource blocks.', anchor: 'curriculum-panel', view: 'workspace', tab: 'curriculum' },
+        { title: 'Use the library for reusable content', text: 'The library offers course blueprints, starter blocks, and shared resources you can insert on demand.', hint: 'Open the library from Curriculum to seed modules or content blocks without leaving the flow.', anchor: 'library-panel', view: 'workspace', tab: 'curriculum', requiresModal: 'libraryModal' },
+        { title: 'Preview and QA your course', text: 'Preview renders the learner experience while QA validates completion criteria and generates a stable signature.', hint: 'Use QA before publishing or export so design, curriculum, and content completeness stay aligned.', anchor: 'qa-panel', view: 'workspace', tab: 'qa' },
+        { title: 'Export your course', text: 'Download a standalone learner HTML package or a JSON backup that can be imported later.', hint: 'Exports are local browser downloads with no external dependencies or server roundtrips.', anchor: 'panel-export', view: 'workspace', tab: 'export' }
+      ];
+
+      document.addEventListener('DOMContentLoaded', init);
+
+      async function init() {
+        cacheDom();
+        bindStaticEvents();
+        populateBlueprintSelect();
+        studio = await loadState();
+        ensureStudioShape(studio);
+        studio.courses.forEach(course => computeCourseCache(course, { force: true }));
+        if (!ui.activeCourse && studio.courses[0]) ui.activeCourse = studio.courses[0].id;
+        render();
+        updateAutosaveStatus('saved', studio.courses.length ? 'Loaded local studio' : 'Ready');
+        if (!localStorage.getItem(TOUR_STORAGE_KEY)) startTour();
+      }
+
+      function cacheDom() {
+        el.courseManagerView = document.getElementById('courseManagerView');
+        el.workspaceView = document.getElementById('workspaceView');
+        el.courseGrid = document.getElementById('courseGrid');
+        el.searchInput = document.getElementById('searchInput');
+        el.statusFilter = document.getElementById('statusFilter');
+        el.levelFilters = Array.from(document.querySelectorAll('[data-level-filter]'));
+        el.workspaceTitle = document.getElementById('workspaceTitle');
+        el.workspaceSubtitle = document.getElementById('workspaceSubtitle');
+        el.workspaceMeta = document.getElementById('workspaceMeta');
+        el.backToManagerButton = document.getElementById('backToManagerButton');
+        el.autosaveStatus = document.getElementById('autosaveStatus');
+        el.newCourseModal = document.getElementById('newCourseModal');
+        el.newCourseForm = document.getElementById('newCourseForm');
+        el.confirmDeleteModal = document.getElementById('confirmDeleteModal');
+        el.libraryModal = document.getElementById('libraryModal');
+        el.libraryShell = document.getElementById('libraryShell');
+        el.tourOverlay = document.getElementById('tourOverlay');
+        el.tourHole = document.getElementById('tourHole');
+        el.tourTitle = document.getElementById('tourTitle');
+        el.tourText = document.getElementById('tourText');
+        el.tourHint = document.getElementById('tourHint');
+        el.tourProgress = document.getElementById('tourProgress');
+        el.tourPreviousButton = document.getElementById('tourPreviousButton');
+        el.tourNextButton = document.getElementById('tourNextButton');
+        el.skipTourButton = document.getElementById('skipTourButton');
+        el.tourDismissButton = document.getElementById('tourDismissButton');
+        el.toastRegion = document.getElementById('toastRegion');
+        el.importJsonInput = document.getElementById('importJsonInput');
+        el.coverImageInput = document.getElementById('coverImageInput');
+        el.statCourses = document.getElementById('statCourses');
+        el.statLibraryAssets = document.getElementById('statLibraryAssets');
+        el.statWorkflow = document.getElementById('statWorkflow');
+        el.statPublishedLessons = document.getElementById('statPublishedLessons');
+        el.deleteCourseName = document.getElementById('deleteCourseName');
+        el.publishCourseButton = document.getElementById('publishCourseButton');
+        el.duplicateCourseButton = document.getElementById('duplicateCourseButton');
+        el.deleteCourseButton = document.getElementById('deleteCourseButton');
+        el.tabButtons = Array.from(document.querySelectorAll('[data-tab]'));
+        el.tabPanels = {
+          details: document.getElementById('panel-details'), design: document.getElementById('panel-design'),
+          curriculum: document.getElementById('panel-curriculum'), preview: document.getElementById('panel-preview'),
+          qa: document.getElementById('panel-qa'), export: document.getElementById('panel-export')
+        };
+      }
+      function bindStaticEvents() {
+        document.getElementById('newCourseButtonTop').addEventListener('click', () => openNewCourseModal());
+        document.getElementById('newCourseButtonHero').addEventListener('click', () => openNewCourseModal());
+        document.getElementById('newCourseButtonToolbar').addEventListener('click', () => openNewCourseModal());
+        document.getElementById('importJsonButtonHero').addEventListener('click', () => el.importJsonInput.click());
+        document.getElementById('importJsonButtonToolbar').addEventListener('click', () => el.importJsonInput.click());
+        document.getElementById('tourButton').addEventListener('click', () => startTour());
+        document.getElementById('submitNewCourseButton').addEventListener('click', handleCreateCourse);
+        document.getElementById('confirmDeleteButton').addEventListener('click', confirmDeleteCourse);
+        el.searchInput.addEventListener('input', event => { ui.courseSearch = event.target.value.trim().toLowerCase(); renderCourseManager(); });
+        el.statusFilter.addEventListener('change', event => { ui.statusFilter = event.target.value; renderCourseManager(); });
+        el.levelFilters.forEach(button => button.addEventListener('click', () => { ui.levelFilter = button.dataset.levelFilter; renderCourseManager(); }));
+        el.backToManagerButton.addEventListener('click', () => { ui.view = 'manager'; render(); });
+        el.importJsonInput.addEventListener('change', importJson);
+        el.coverImageInput.addEventListener('change', handleCoverUpload);
+        el.publishCourseButton.addEventListener('click', togglePublishCourse);
+        el.duplicateCourseButton.addEventListener('click', duplicateActiveCourse);
+        el.deleteCourseButton.addEventListener('click', promptDeleteCourse);
+        el.tabButtons.forEach(button => button.addEventListener('click', () => setActiveTab(button.dataset.tab)));
+        document.addEventListener('click', handleDocumentClick);
+        document.addEventListener('input', handleDocumentInput);
+        document.addEventListener('blur', handleEditableBlur, true);
+        document.addEventListener('change', handleDocumentChange);
+        document.addEventListener('keydown', handleDocumentKeydown);
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        el.skipTourButton.addEventListener('click', endTour);
+        el.tourDismissButton.addEventListener('click', endTour);
+        el.tourPreviousButton.addEventListener('click', previousTourStep);
+        el.tourNextButton.addEventListener('click', nextTourStep);
+      }
+
+      function createDefaultStudio() { return { version: APP_VERSION, courses: [], library: clone(defaultLibrary) }; }
+
+      function ensureStudioShape(value) {
+        if (!value || typeof value !== 'object') { studio = createDefaultStudio(); return; }
+        value.version = APP_VERSION;
+        value.courses = Array.isArray(value.courses) ? value.courses : [];
+        value.library = mergeLibrary(value.library);
+        value.courses = value.courses.map(normalizeCourse);
+        studio = value;
+      }
+
+      function mergeLibrary(library) {
+        const merged = clone(defaultLibrary);
+        if (library && typeof library === 'object') {
+          if (Array.isArray(library.blueprints) && library.blueprints.length) merged.blueprints = library.blueprints;
+          if (Array.isArray(library.blocks) && library.blocks.length) merged.blocks = library.blocks;
+          if (Array.isArray(library.resources) && library.resources.length) merged.resources = library.resources;
+        }
+        return merged;
+      }
+
+      function normalizeCourse(input) {
+        const now = new Date().toISOString();
+        const course = {
+          id: typeof input.id === 'string' ? input.id : uid('course'),
+          title: sanitizeText(input.title || 'Untitled Course'),
+          subtitle: sanitizeText(input.subtitle || ''),
+          description: String(input.description || '').trim(),
+          audience: sanitizeText(input.audience || ''),
+          level: LEVELS.includes(input.level) ? input.level : 'beginner',
+          language: sanitizeText(input.language || 'English'),
+          tags: Array.isArray(input.tags) ? input.tags.map(tag => sanitizeText(String(tag))).filter(Boolean) : [],
+          status: input.status === 'published' ? 'published' : 'draft',
+          createdAt: validDateString(input.createdAt) || now,
+          updatedAt: validDateString(input.updatedAt) || now,
+          design: {
+            primaryColor: validColor(input.design && input.design.primaryColor) || '#4f46e5',
+            accentColor: validColor(input.design && input.design.accentColor) || '#f59e0b',
+            fontFamily: FONTS.includes(input.design && input.design.fontFamily) ? input.design.fontFamily : FONTS[0],
+            coverImageUrl: typeof input.design?.coverImageUrl === 'string' ? input.design.coverImageUrl : ''
+          },
+          modules: Array.isArray(input.modules) ? input.modules.map((module, index) => normalizeModule(module, index)) : [],
+          workflow: {
+            detailsDone: Boolean(input.workflow && input.workflow.detailsDone),
+            designDone: Boolean(input.workflow && input.workflow.designDone),
+            curriculumDone: Boolean(input.workflow && input.workflow.curriculumDone),
+            reviewDone: Boolean(input.workflow && input.workflow.reviewDone)
+          },
+          _cache: { lessonCount: 0, publishedLessons: 0, draftLessons: 0, workflowComplete: false, qaSignature: '' }
+        };
+        computeCourseCache(course, { force: true });
+        return course;
+      }
+
+      function normalizeModule(input, index) {
+        return {
+          id: typeof input.id === 'string' ? input.id : uid('module'),
+          title: sanitizeText(input.title || 'Untitled Module'),
+          description: sanitizeText(input.description || ''),
+          order: Number.isFinite(Number(input.order)) ? Number(input.order) : index + 1,
+          status: input.status === 'published' ? 'published' : 'draft',
+          lessons: Array.isArray(input.lessons) ? input.lessons.map((lesson, lessonIndex) => normalizeLesson(lesson, lessonIndex)) : []
+        };
+      }
+
+      function normalizeLesson(input, index) {
+        const blocks = Array.isArray(input.blocks) ? input.blocks.map(normalizeBlock) : [];
+        return {
+          id: typeof input.id === 'string' ? input.id : uid('lesson'),
+          title: sanitizeText(input.title || 'Untitled Lesson'),
+          type: LESSON_TYPES.includes(input.type) ? input.type : 'text',
+          status: input.status === 'published' ? 'published' : 'draft',
+          duration: Number.isFinite(Number(input.duration)) ? Number(input.duration) : 10,
+          order: Number.isFinite(Number(input.order)) ? Number(input.order) : index + 1,
+          blocks,
+          _plainCache: typeof input._plainCache === 'string' && input._plainCache ? input._plainCache : buildLessonPlainCache({ ...input, blocks })
+        };
+      }
+
+      function normalizeBlock(input) {
+        return {
+          id: typeof input.id === 'string' ? input.id : uid('block'),
+          type: BLOCK_TYPES.includes(input.type) ? input.type : 'text',
+          content: input && typeof input.content === 'object' ? clone(input.content) : defaultBlockContent(input.type || 'text')
+        };
+      }
+
+      function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+      function sanitizeText(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
+      function validDateString(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toISOString(); }
+      function validColor(value) { return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(value || '').trim()) ? String(value).trim() : ''; }
+      function clone(value) { return JSON.parse(JSON.stringify(value)); }
+
+      async function initDB() {
+        if (!('indexedDB' in window)) return null;
+        return new Promise(resolve => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onerror = () => resolve(null);
+          request.onupgradeneeded = () => { const database = request.result; if (!database.objectStoreNames.contains(STORE_NAME)) database.createObjectStore(STORE_NAME); };
+          request.onsuccess = () => resolve(request.result);
+        });
+      }
+
+      async function loadState() {
+        db = await initDB();
+        const fromDb = await loadFromIndexedDB();
+        if (fromDb) return fromDb;
+        const fromLocal = loadFromLocalStorage();
+        if (fromLocal) return fromLocal;
+        return createDefaultStudio();
+      }
+
+      async function loadFromIndexedDB() {
+        if (!db) return null;
+        return new Promise(resolve => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const request = store.get(STORE_KEY);
+          request.onerror = () => resolve(null);
+          request.onsuccess = () => resolve(request.result || null);
+        });
+      }
+
+      function loadFromLocalStorage() {
+        try { const raw = localStorage.getItem(LOCAL_STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+        catch (error) { console.error('Failed to load localStorage snapshot', error); return null; }
+      }
+
+      async function saveNow(reason) {
+        pendingSaveReason = reason || pendingSaveReason || 'Changes saved';
+        updateAutosaveStatus('saving', 'Saving…');
+        const snapshot = clone(studio);
+        try {
+          if (db) {
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
+              tx.oncomplete = () => resolve();
+              tx.objectStore(STORE_NAME).put(snapshot, STORE_KEY);
+            });
+          }
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snapshot));
+          lastSavedAt = new Date();
+          updateAutosaveStatus('saved', pendingSaveReason || 'Saved');
+          pendingSaveReason = '';
+        } catch (error) {
+          console.error('Save failed', error);
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snapshot));
+            updateAutosaveStatus('saved', 'Saved to local fallback');
+          } catch (localError) {
+            console.error('localStorage save failed', localError);
+            updateAutosaveStatus('error', 'Save failed');
+          }
+        }
+      }
+
+      function saveSoon(reason) {
+        pendingSaveReason = reason || pendingSaveReason;
+        updateAutosaveStatus('saving', 'Changes pending…');
+        clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => { saveTimer = null; saveNow(reason); }, AUTOSAVE_DELAY);
+      }
+
+      function handleBeforeUnload() {
+        try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(studio)); }
+        catch (error) { console.error('beforeunload snapshot failed', error); }
+      }
+
+      function updateAutosaveStatus(state, message) {
+        ui.savingState = state;
+        el.autosaveStatus.className = 'status-pill';
+        if (state === 'saving') el.autosaveStatus.classList.add('status-pill--saving');
+        if (state === 'saved') el.autosaveStatus.classList.add('status-pill--saved');
+        if (state === 'error') el.autosaveStatus.classList.add('status-pill--error');
+        const timeText = lastSavedAt && state === 'saved' ? ' • ' + formatDate(lastSavedAt.toISOString(), true) : '';
+        el.autosaveStatus.textContent = message + timeText;
+      }
+
+      function touchCourse(course, invalidateParts) {
+        if (!course) return;
+        course.updatedAt = new Date().toISOString();
+        invalidateCourseCache(course, invalidateParts);
+        saveSoon('Autosaved');
+      }
+
+      function invalidateCourseCache(course, invalidateParts) {
+        if (!course || !course._cache) return;
+        const parts = Array.isArray(invalidateParts) ? invalidateParts : ['details', 'design', 'curriculum', 'workflow', 'qa'];
+        if (parts.includes('curriculum') || parts.includes('workflow') || parts.includes('details')) {
+          course._cache.lessonCount = null;
+          course._cache.publishedLessons = null;
+          course._cache.draftLessons = null;
+          course._cache.workflowComplete = null;
+        }
+        if (parts.includes('curriculum') || parts.includes('details') || parts.includes('design') || parts.includes('qa')) course._cache.qaSignature = '';
+      }
+
+      function computeCourseCache(course, options) {
+        if (!course) return;
+        const force = Boolean(options && options.force);
+        const lessons = allLessons(course);
+        course.workflow.detailsDone = isDetailsDone(course);
+        course.workflow.designDone = isDesignDone(course);
+        course.workflow.curriculumDone = isCurriculumDone(course);
+        if (force || course._cache.lessonCount == null || course._cache.publishedLessons == null) {
+          course._cache.lessonCount = lessons.length;
+          course._cache.publishedLessons = lessons.filter(lesson => lesson.status === 'published').length;
+          course._cache.draftLessons = Math.max(0, course._cache.lessonCount - course._cache.publishedLessons);
+        }
+        if (force || course._cache.workflowComplete == null) course._cache.workflowComplete = Object.values(course.workflow).every(Boolean);
+        if (force || !course._cache.qaSignature) course._cache.qaSignature = qaSignature(course);
+      }
+
+      function newCourse(values) {
+        const now = new Date().toISOString();
+        return normalizeCourse({
+          title: values.title || 'Untitled Course', subtitle: values.subtitle || '', description: values.description || '',
+          audience: values.audience || '', level: values.level || 'beginner', language: values.language || 'English',
+          tags: values.tags || [], status: 'draft', createdAt: now, updatedAt: now,
+          design: { primaryColor: '#4f46e5', accentColor: '#f59e0b', fontFamily: FONTS[0], coverImageUrl: '' },
+          modules: [], workflow: { detailsDone: false, designDone: false, curriculumDone: false, reviewDone: false }
+        });
+      }
+      function newModule(values) { return normalizeModule({ title: values?.title || 'New Module', description: values?.description || '', order: values?.order || 1, status: 'draft', lessons: [] }, 0); }
+      function newLesson(values) { return normalizeLesson({ title: values?.title || 'New Lesson', type: values?.type || 'text', status: 'draft', duration: values?.duration || 10, order: values?.order || 1, blocks: [] }, 0); }
+      function newBlock(type) { return normalizeBlock({ type: type || 'text', content: defaultBlockContent(type || 'text') }); }
+
+      function defaultBlockContent(type) {
+        switch (type) {
+          case 'video': return { url: '', caption: '', transcript: '' };
+          case 'image': return { url: '', alt: '', caption: '' };
+          case 'quiz': return { question: '', options: ['Option 1', 'Option 2', 'Option 3'], answer: 0, explanation: '' };
+          case 'resource': return { title: '', url: '', note: '' };
+          case 'text':
+          default: return { heading: '', body: '<p></p>' };
+        }
+      }
+
+      function findCourse(id) { return studio.courses.find(course => course.id === id) || null; }
+      function findModule(course, id) { return course && course.modules.find(module => module.id === id) || null; }
+      function findLesson(course, lessonId) {
+        if (!course) return null;
+        for (const module of course.modules) { const lesson = module.lessons.find(item => item.id === lessonId); if (lesson) return lesson; }
+        return null;
+      }
+      function findLessonContext(course, lessonId) {
+        if (!course) return null;
+        for (const module of course.modules) {
+          const index = module.lessons.findIndex(item => item.id === lessonId);
+          if (index >= 0) return { module, lesson: module.lessons[index], index };
+        }
+        return null;
+      }
+      function findBlock(course, lessonId, blockId) { const lesson = findLesson(course, lessonId); return lesson && lesson.blocks.find(block => block.id === blockId) || null; }
+      function allLessons(course) { return course.modules.slice().sort(sortByOrder).flatMap(module => module.lessons.slice().sort(sortByOrder)); }
+      function lessonCount(course) { computeCourseCache(course); return course._cache.lessonCount || 0; }
+      function courseStatus(course) { computeCourseCache(course); return course.status === 'published' ? 'published' : course._cache.workflowComplete ? 'draft ready' : 'draft'; }
+
+      function qaSignature(course) {
+        const payload = {
+          id: course.id, title: course.title, subtitle: course.subtitle, description: course.description, audience: course.audience,
+          level: course.level, language: course.language, tags: course.tags, status: course.status, design: course.design,
+          workflow: course.workflow,
+          modules: course.modules.map(module => ({
+            title: module.title, description: module.description, order: module.order, status: module.status,
+            lessons: module.lessons.map(lesson => ({ title: lesson.title, type: lesson.type, status: lesson.status, duration: lesson.duration, order: lesson.order, blocks: lesson.blocks.map(block => ({ type: block.type, content: block.content })) }))
+          }))
+        };
+        const stable = stableStringify(payload);
+        let hash = 0;
+        for (let i = 0; i < stable.length; i += 1) hash = ((hash << 5) - hash + stable.charCodeAt(i)) | 0;
+        return 'CCS-' + Math.abs(hash).toString(16).padStart(8, '0').toUpperCase();
+      }
+
+      function stableStringify(value) {
+        if (value === null || typeof value !== 'object') return JSON.stringify(value);
+        if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+        const keys = Object.keys(value).sort();
+        return '{' + keys.map(key => JSON.stringify(key) + ':' + stableStringify(value[key])).join(',') + '}';
+      }
+
+      function plainText(html) { const temp = document.createElement('div'); temp.innerHTML = html || ''; return temp.textContent.replace(/\s+/g, ' ').trim(); }
+      function buildLessonPlainCache(lesson) {
+        const fields = [lesson.title || '', lesson.type || '', String(lesson.duration || '')];
+        for (const block of lesson.blocks || []) { fields.push(block.type || ''); fields.push(plainText(JSON.stringify(block.content || {}))); }
+        return fields.join(' • ');
+      }
+      function sortByOrder(a, b) { return (a.order || 0) - (b.order || 0); }
+      function formatDate(value, short) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'Unknown';
+        return new Intl.DateTimeFormat(undefined, short ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' } : { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+      }
+      function durationLabel(minutes) { const total = Math.max(0, Number(minutes) || 0); if (total < 60) return total + ' min'; const hours = Math.floor(total / 60); const remainder = total % 60; return hours + 'h' + (remainder ? ' ' + remainder + 'm' : ''); }
+
+      function render() {
+        if (ui.view === 'manager' || !getActiveCourse()) {
+          ui.view = 'manager'; el.courseManagerView.hidden = false; el.workspaceView.hidden = true; el.backToManagerButton.hidden = true; renderCourseManager();
+        } else {
+          el.courseManagerView.hidden = true; el.workspaceView.hidden = false; el.backToManagerButton.hidden = false; renderWorkspace();
+        }
+        renderStats();
+        refreshTourHighlight();
+      }
+
+      function renderStats() {
+        const totalCourses = studio.courses.length;
+        let publishedLessons = 0;
+        let workflowComplete = 0;
+        studio.courses.forEach(course => { computeCourseCache(course); publishedLessons += course._cache.publishedLessons || 0; if (course._cache.workflowComplete) workflowComplete += 1; });
+        const totalAssets = studio.library.blueprints.length + studio.library.blocks.length + studio.library.resources.length;
+        el.statCourses.textContent = String(totalCourses);
+        el.statLibraryAssets.textContent = String(totalAssets);
+        el.statPublishedLessons.textContent = String(publishedLessons);
+        el.statWorkflow.textContent = totalCourses ? Math.round((workflowComplete / totalCourses) * 100) + '%' : '0%';
+      }
+
+      function renderCourseManager() {
+        updateLevelFilterUI();
+        const filtered = filterCourses();
+        renderList(el.courseGrid, filtered, 'id', createCourseCard, updateCourseCard);
+        if (!filtered.length) {
+          if (!el.courseGrid.querySelector('[data-empty="true"]')) {
+            const empty = document.createElement('div');
+            empty.dataset.empty = 'true';
+            empty.className = 'empty-state';
+            empty.innerHTML = '<div class="empty-state__icon" aria-hidden="true">◎</div><h3 class="section-title">No courses match your filters</h3><p class="empty-state__copy">Create a new course, import a JSON backup, or clear filters to see existing content.</p><button class="btn btn--primary" type="button" data-action="create-course-inline">Create Course</button>';
+            el.courseGrid.appendChild(empty);
+          }
+        } else {
+          const empty = el.courseGrid.querySelector('[data-empty="true"]');
+          if (empty) empty.remove();
+        }
+      }
+
+      function renderWorkspace() {
+        const course = getActiveCourse();
+        if (!course) { ui.view = 'manager'; render(); return; }
+        computeCourseCache(course);
+        el.workspaceTitle.textContent = course.title || 'Untitled course';
+        el.workspaceSubtitle.textContent = course.subtitle || 'Draft and refine your course across details, design, curriculum, QA, and export.';
+        el.workspaceMeta.innerHTML = [
+          renderMetaChip(course.status === 'published' ? 'Published' : 'Draft', course.status === 'published' ? 'badge--published' : 'badge--draft'),
+          renderMetaChip(course.level), renderMetaChip(course.language || 'Language not set'), renderMetaChip((course._cache.lessonCount || 0) + ' lessons'), renderMetaChip(course._cache.publishedLessons + ' published'), renderMetaChip('Updated ' + formatDate(course.updatedAt, true))
+        ].join('');
+        el.publishCourseButton.textContent = course.status === 'published' ? 'Unpublish Course' : 'Publish Course';
+        el.publishCourseButton.disabled = course.status !== 'published' && !canPublishCourse(course);
+        TABS.forEach(tab => {
+          const panel = el.tabPanels[tab];
+          const button = document.querySelector('[data-tab="' + tab + '"]');
+          const active = ui.activeTab === tab;
+          panel.hidden = !active;
+          button.setAttribute('aria-selected', String(active));
+          button.tabIndex = active ? 0 : -1;
+        });
+        if (ui.activeTab === 'details') renderDetails(course);
+        else if (ui.activeTab === 'design') renderDesign(course);
+        else if (ui.activeTab === 'curriculum') renderCurriculum(course);
+        else if (ui.activeTab === 'preview') renderPreview(course);
+        else if (ui.activeTab === 'qa') renderQA(course);
+        else renderExport(course);
+      }
+
+      function renderMetaChip(label, extraClass) { return '<span class="meta-chip ' + (extraClass || '') + '">' + escapeHtml(label) + '</span>'; }
+
+      function createCourseCard(course) {
+        const card = document.createElement('article');
+        card.className = 'card course-card';
+        card.dataset.id = course.id;
+        card.setAttribute('data-course-card', 'true');
+        card.innerHTML = '<div class="course-card__cover"><h3></h3></div><div class="course-card__body"><div class="course-card__meta"></div><p class="course-card__description"></p><div class="pill-row"></div><div class="mini-grid"><div class="mini-card"><div class="stats-card__label">Lessons</div><div class="stats-card__value" data-stat="lessons"></div></div><div class="mini-card"><div class="stats-card__label">Published</div><div class="stats-card__value" data-stat="published"></div></div><div class="mini-card"><div class="stats-card__label">Workflow</div><div class="stats-card__value" data-stat="workflow"></div></div></div><div class="course-card__footer"><div class="inline-stack"><button class="btn btn--primary" type="button" data-action="open-course">Open</button><button class="btn btn--ghost" type="button" data-action="duplicate-course">Duplicate</button></div><button class="btn btn--danger" type="button" data-action="delete-course">Delete</button></div></div>';
+        updateCourseCard(card, course);
+        return card;
+      }
+
+      function updateCourseCard(card, course) {
+        computeCourseCache(course);
+        const cover = card.querySelector('.course-card__cover');
+        cover.style.background = course.design.coverImageUrl ? 'linear-gradient(180deg, rgba(15,23,42,0.18), rgba(15,23,42,0.58)), url("' + escapeAttribute(course.design.coverImageUrl) + '") center/cover' : 'linear-gradient(135deg, ' + course.design.primaryColor + ', ' + course.design.accentColor + ')';
+        cover.querySelector('h3').textContent = course.title || 'Untitled course';
+        card.querySelector('.course-card__meta').innerHTML = '<span class="badge ' + (course.status === 'published' ? 'badge--published' : 'badge--draft') + '">' + escapeHtml(course.status) + '</span><span class="badge">' + escapeHtml(course.level) + '</span><span class="badge">' + escapeHtml(course.language || 'Unknown') + '</span>';
+        card.querySelector('.course-card__description').textContent = course.description || course.subtitle || 'No description yet.';
+        const pillRow = card.querySelector('.pill-row');
+        pillRow.innerHTML = '';
+        if (course.tags.length) course.tags.slice(0, 4).forEach(tag => { const tagEl = document.createElement('span'); tagEl.className = 'tag'; tagEl.textContent = tag; pillRow.appendChild(tagEl); });
+        else { const pill = document.createElement('span'); pill.className = 'badge'; pill.textContent = course.audience || 'Audience not set'; pillRow.appendChild(pill); }
+        card.querySelector('[data-stat="lessons"]').textContent = String(course._cache.lessonCount || 0);
+        card.querySelector('[data-stat="published"]').textContent = String(course._cache.publishedLessons || 0);
+        card.querySelector('[data-stat="workflow"]').textContent = course._cache.workflowComplete ? '100%' : Math.round(workflowProgress(course) * 100) + '%';
+      }
+
+      function filterCourses() {
+        return studio.courses.filter(course => {
+          const searchStack = [course.title, course.subtitle, course.description, course.audience, course.language, course.level, ...(course.tags || [])].join(' ').toLowerCase();
+          const matchesSearch = !ui.courseSearch || searchStack.includes(ui.courseSearch);
+          const matchesStatus = ui.statusFilter === 'all' || course.status === ui.statusFilter;
+          const matchesLevel = ui.levelFilter === 'all' || course.level === ui.levelFilter;
+          return matchesSearch && matchesStatus && matchesLevel;
+        }).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      }
+
+      function updateLevelFilterUI() { el.levelFilters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.levelFilter === ui.levelFilter))); }
+
+      function renderDetails(course) {
+        if (!el.tabPanels.details.dataset.ready) {
+          el.tabPanels.details.innerHTML = '<div class="panel"><div class="drawer"><div class="section-actions"><div><h3 class="section-title">Course details</h3><p class="section-copy">Capture the positioning, audience, and metadata that define this course.</p></div><div class="autosave-note" id="detailsWorkflowNote"></div></div><div class="form-grid"><div class="field field--half"><label for="detailTitle">Title</label><input id="detailTitle" class="input" data-course-field="title" maxlength="120"></div><div class="field field--half"><label for="detailSubtitle">Subtitle</label><input id="detailSubtitle" class="input" data-course-field="subtitle" maxlength="160"></div><div class="field"><label for="detailDescription">Description</label><textarea id="detailDescription" class="textarea" data-course-field="description"></textarea></div><div class="field field--half"><label for="detailAudience">Audience</label><input id="detailAudience" class="input" data-course-field="audience"></div><div class="field field--quarter"><label for="detailLevel">Level</label><select id="detailLevel" class="select" data-course-field="level"></select></div><div class="field field--quarter"><label for="detailLanguage">Language</label><input id="detailLanguage" class="input" data-course-field="language"></div><div class="field"><label for="detailTags">Tags</label><input id="detailTags" class="input" data-course-field="tags" placeholder="Comma-separated tags"></div><div class="field field--half"><label for="detailStatus">Status</label><select id="detailStatus" class="select" data-course-field="status"><option value="draft">Draft</option><option value="published">Published</option></select></div><div class="field field--half"><label for="detailReviewDone">Review complete</label><select id="detailReviewDone" class="select" data-course-workflow="reviewDone"><option value="false">Not yet</option><option value="true">Yes, QA completed</option></select></div></div></div></div>';
+          const levelSelect = el.tabPanels.details.querySelector('#detailLevel');
+          LEVELS.forEach(level => { const option = document.createElement('option'); option.value = level; option.textContent = capitalize(level); levelSelect.appendChild(option); });
+          el.tabPanels.details.dataset.ready = 'true';
+        }
+        el.tabPanels.details.querySelector('#detailTitle').value = course.title;
+        el.tabPanels.details.querySelector('#detailSubtitle').value = course.subtitle;
+        el.tabPanels.details.querySelector('#detailDescription').value = course.description;
+        el.tabPanels.details.querySelector('#detailAudience').value = course.audience;
+        el.tabPanels.details.querySelector('#detailLevel').value = course.level;
+        el.tabPanels.details.querySelector('#detailLanguage').value = course.language;
+        el.tabPanels.details.querySelector('#detailTags').value = course.tags.join(', ');
+        el.tabPanels.details.querySelector('#detailStatus').value = course.status;
+        el.tabPanels.details.querySelector('#detailReviewDone').value = String(Boolean(course.workflow.reviewDone));
+        el.tabPanels.details.querySelector('#detailsWorkflowNote').textContent = isDetailsDone(course) ? 'Details workflow check passed.' : 'Complete title, description, audience, language, and at least one tag to pass details QA.';
+      }
+      function renderDesign(course) {
+        if (!el.tabPanels.design.dataset.ready) {
+          el.tabPanels.design.innerHTML = '<div class="panel"><div class="drawer"><div class="section-actions"><div><h3 class="section-title">Design system</h3><p class="section-copy">Adjust brand colors, typography, and your cover image. These settings flow into preview and export.</p></div><button id="uploadCoverButton" class="btn btn--soft" type="button">Upload Cover Image</button></div><div class="form-grid"><div class="field field--third"><label for="designPrimaryColor">Primary color</label><input id="designPrimaryColor" class="color-input" type="color" data-design-field="primaryColor"></div><div class="field field--third"><label for="designAccentColor">Accent color</label><input id="designAccentColor" class="color-input" type="color" data-design-field="accentColor"></div><div class="field field--third"><label for="designFontFamily">Font family</label><select id="designFontFamily" class="select" data-design-field="fontFamily"></select></div><div class="field field--half"><label for="designCoverUrl">Cover image data URL</label><textarea id="designCoverUrl" class="textarea" data-design-field="coverImageUrl" placeholder="Paste a base64 data URL or use upload."></textarea></div><div class="field field--half"><div class="cover-preview" id="designCoverPreview"><div class="cover-preview__text"><div class="badge">Cover preview</div><strong id="designCoverTitle"></strong><span id="designCoverSubtitle"></span></div></div></div><div class="field"><div class="font-preview" id="fontPreview"><div class="badge">Typography preview</div><div style="font-size:1.4rem;font-weight:900;">Lead with a compelling learning promise.</div><div class="section-copy">Use typography to establish clarity, confidence, and pacing.</div></div></div></div></div></div>';
+          const fontSelect = el.tabPanels.design.querySelector('#designFontFamily');
+          FONTS.forEach(font => { const option = document.createElement('option'); option.value = font; option.textContent = font.split(',')[0].replace(/"/g, ''); fontSelect.appendChild(option); });
+          el.tabPanels.design.querySelector('#uploadCoverButton').addEventListener('click', () => el.coverImageInput.click());
+          el.tabPanels.design.dataset.ready = 'true';
+        }
+        el.tabPanels.design.querySelector('#designPrimaryColor').value = course.design.primaryColor;
+        el.tabPanels.design.querySelector('#designAccentColor').value = course.design.accentColor;
+        el.tabPanels.design.querySelector('#designFontFamily').value = course.design.fontFamily;
+        el.tabPanels.design.querySelector('#designCoverUrl').value = course.design.coverImageUrl;
+        const preview = el.tabPanels.design.querySelector('#designCoverPreview');
+        preview.style.background = course.design.coverImageUrl ? 'linear-gradient(180deg, rgba(15,23,42,0.24), rgba(15,23,42,0.66)), url("' + escapeAttribute(course.design.coverImageUrl) + '") center/cover' : 'linear-gradient(135deg, ' + course.design.primaryColor + ', ' + course.design.accentColor + ')';
+        el.tabPanels.design.querySelector('#designCoverTitle').textContent = course.title || 'Untitled course';
+        el.tabPanels.design.querySelector('#designCoverSubtitle').textContent = course.subtitle || 'Your course subtitle appears here.';
+        el.tabPanels.design.querySelector('#fontPreview').style.fontFamily = course.design.fontFamily;
+      }
+
+      function renderCurriculum(course) {
+        if (!el.tabPanels.curriculum.dataset.ready) {
+          el.tabPanels.curriculum.innerHTML = '<div class="panel"><div class="drawer"><div class="section-actions"><div><h3 class="section-title">Curriculum builder</h3><p class="section-copy">Create modules, add lessons, and compose blocks. Titles are inline editable and lists reuse DOM nodes for performance.</p></div><div class="inline-stack"><button class="btn btn--soft" type="button" data-action="open-library" data-library-mode="curriculum">Open Library</button><button class="btn btn--primary" type="button" data-action="add-module">Add Module</button></div></div><div class="split"><div class="subpanel"><div class="subpanel__header"><div><h4 class="subpanel__title">Modules</h4><div class="field-hint">Group lessons into a logical sequence.</div></div></div><div id="moduleList" class="list-stack" aria-label="Course modules"></div></div><div class="subpanel"><div class="subpanel__header"><div><h4 class="subpanel__title">Lessons</h4><div class="field-hint">Select a module to manage its lessons.</div></div><button class="btn btn--soft" type="button" data-action="add-lesson">Add Lesson</button></div><div id="lessonList" class="list-stack" aria-label="Module lessons"></div></div><div class="subpanel"><div class="subpanel__header"><div><h4 class="subpanel__title">Block editor</h4><div class="field-hint">Pick a lesson to add rich content blocks.</div></div><div class="inline-stack"><button class="btn btn--soft" type="button" data-action="open-library" data-library-mode="block">Use Library</button><button class="btn btn--primary" type="button" data-action="add-block">Add Block</button></div></div><div id="blockEditor" class="block-editor-grid" aria-label="Lesson blocks"></div></div></div></div></div>';
+          el.tabPanels.curriculum.dataset.ready = 'true';
+        }
+        ensureCurriculumSelection(course);
+        renderModules(course);
+        renderLessons(course);
+        renderBlockEditor(course);
+      }
+
+      function ensureCurriculumSelection(course) {
+        if (!course.modules.length) { ui.activeModule = null; ui.activeLesson = null; ui.activeBlock = null; return; }
+        const sortedModules = course.modules.slice().sort(sortByOrder);
+        if (!sortedModules.some(module => module.id === ui.activeModule)) ui.activeModule = sortedModules[0].id;
+        const module = findModule(course, ui.activeModule);
+        if (!module || !module.lessons.length) { ui.activeLesson = null; ui.activeBlock = null; return; }
+        const sortedLessons = module.lessons.slice().sort(sortByOrder);
+        if (!sortedLessons.some(lesson => lesson.id === ui.activeLesson)) ui.activeLesson = sortedLessons[0].id;
+        const lesson = findLesson(course, ui.activeLesson);
+        if (!lesson || !lesson.blocks.length) { ui.activeBlock = null; return; }
+        if (!lesson.blocks.some(block => block.id === ui.activeBlock)) ui.activeBlock = lesson.blocks[0].id;
+      }
+
+      function renderModules(course) {
+        const list = document.getElementById('moduleList');
+        const modules = course.modules.slice().sort(sortByOrder);
+        renderList(list, modules, 'id', createModuleRow, updateModuleRow);
+        toggleEmptyList(list, modules.length, 'No modules yet', 'Add a module or apply a blueprint from the library to scaffold the course.');
+      }
+
+      function renderLessons(course) {
+        const list = document.getElementById('lessonList');
+        const module = findModule(course, ui.activeModule);
+        const lessons = module ? module.lessons.slice().sort(sortByOrder) : [];
+        renderList(list, lessons, 'id', createLessonRow, updateLessonRow);
+        toggleEmptyList(list, lessons.length, module ? 'No lessons in this module' : 'Select or create a module', module ? 'Add lessons to outline the learning flow.' : 'Modules appear here once created.');
+      }
+
+      function renderBlockEditor(course) {
+        const editor = document.getElementById('blockEditor');
+        const lesson = findLesson(course, ui.activeLesson);
+        const blocks = lesson ? lesson.blocks : [];
+        renderList(editor, blocks, 'id', createBlockCard, updateBlockCard);
+        toggleEmptyList(editor, blocks.length, lesson ? 'No blocks in this lesson' : 'Select a lesson', lesson ? 'Add text, video, image, quiz, or resource blocks to build the lesson.' : 'Lessons appear here once selected.');
+      }
+
+      function renderPreview(course) {
+        computeCourseCache(course);
+        const modules = course.modules.slice().sort(sortByOrder);
+        el.tabPanels.preview.innerHTML = '<div class="preview-shell"><div class="section-actions"><div><h3 class="preview-title">Learner preview</h3><p class="section-copy">Read-only rendering of the current course content and design settings.</p></div><div class="inline-stack"><span class="badge ' + (course.status === 'published' ? 'badge--published' : 'badge--draft') + '">' + escapeHtml(course.status) + '</span><span class="badge">' + lessonCount(course) + ' lessons</span></div></div><div class="preview-course"><div class="preview-hero" style="background:' + escapeAttribute(previewHeroStyle(course)) + '"><div class="preview-hero__content" style="font-family:' + escapeAttribute(course.design.fontFamily) + '"><div class="badge">' + escapeHtml(capitalize(course.level)) + ' • ' + escapeHtml(course.language || 'Language TBD') + '</div><h3 class="workspace__title" style="margin:0;color:white;">' + escapeHtml(course.title || 'Untitled course') + '</h3><div class="preview-text">' + escapeHtml(course.subtitle || 'Subtitle not set') + '</div><div class="preview-text">' + escapeHtml(course.description || 'Description not set') + '</div></div></div><div class="preview-body" style="font-family:' + escapeAttribute(course.design.fontFamily) + '"><div class="mini-grid"><div class="mini-card"><div class="stats-card__label">Audience</div><div class="stats-card__value" style="font-size:1rem;">' + escapeHtml(course.audience || 'Not set') + '</div></div><div class="mini-card"><div class="stats-card__label">Tags</div><div class="stats-card__value" style="font-size:1rem;">' + escapeHtml(course.tags.join(', ') || 'No tags') + '</div></div><div class="mini-card"><div class="stats-card__label">Published lessons</div><div class="stats-card__value" style="font-size:1rem;">' + String(course._cache.publishedLessons) + '</div></div></div>' + (modules.length ? modules.map(module => renderPreviewModule(module)).join('') : '<div class="empty-state"><div class="empty-state__icon">☰</div><h4 class="section-title">No curriculum yet</h4><p class="empty-state__copy">Add modules and lessons in the Curriculum tab to populate this preview.</p></div>') + '</div></div></div>';
+      }
+
+      function renderPreviewModule(module) {
+        const lessons = module.lessons.slice().sort(sortByOrder);
+        return '<section class="preview-module"><div class="section-actions"><div><h4 class="section-title">' + escapeHtml(module.title) + '</h4><div class="section-copy">' + escapeHtml(module.description || 'No module description provided.') + '</div></div><span class="badge ' + (module.status === 'published' ? 'badge--published' : 'badge--draft') + '">' + escapeHtml(module.status) + '</span></div>' + (lessons.length ? lessons.map(renderPreviewLesson).join('') : '<div class="preview-text">No lessons in this module yet.</div>') + '</section>';
+      }
+
+      function renderPreviewLesson(lesson) {
+        return '<article class="preview-lesson"><div class="section-actions"><div><h5 class="section-title" style="margin:0 0 0.25rem;">' + escapeHtml(lesson.title) + '</h5><div class="preview-text">' + escapeHtml(capitalize(lesson.type)) + ' • ' + escapeHtml(durationLabel(lesson.duration)) + '</div></div><span class="badge ' + (lesson.status === 'published' ? 'badge--published' : 'badge--draft') + '">' + escapeHtml(lesson.status) + '</span></div><div class="preview-lesson__blocks">' + (lesson.blocks.length ? lesson.blocks.map(renderPreviewBlock).join('') : '<div class="preview-block">No content blocks yet.</div>') + '</div></article>';
+      }
+
+      function renderPreviewBlock(block) {
+        const content = block.content || {};
+        if (block.type === 'text') return '<div class="preview-block"><strong>' + escapeHtml(content.heading || 'Text block') + '</strong><div class="preview-text">' + sanitizeRenderableHtml(content.body || '<p></p>') + '</div></div>';
+        if (block.type === 'video') return '<div class="preview-block"><strong>Video</strong><div class="preview-text">' + escapeHtml(content.caption || 'No caption') + '</div><div class="mono">' + escapeHtml(content.url || 'No URL provided') + '</div><div class="preview-text">' + escapeHtml(content.transcript || '') + '</div></div>';
+        if (block.type === 'image') return '<div class="preview-block"><strong>Image</strong>' + (content.url ? '<img src="' + escapeAttribute(content.url) + '" alt="' + escapeAttribute(content.alt || '') + '" style="margin-top:0.75rem;border-radius:12px;">' : '<div class="mono" style="margin-top:0.75rem;">No image URL provided</div>') + '<div class="preview-text">' + escapeHtml(content.caption || '') + '</div></div>';
+        if (block.type === 'quiz') return '<div class="preview-block"><strong>Quiz</strong><div class="preview-text">' + escapeHtml(content.question || 'No question') + '</div><ol class="quiz-list">' + (Array.isArray(content.options) ? content.options.map(option => '<li>' + escapeHtml(option) + '</li>').join('') : '') + '</ol><div class="preview-text">Answer: ' + escapeHtml(String((Number(content.answer) || 0) + 1)) + '</div><div class="preview-text">' + escapeHtml(content.explanation || '') + '</div></div>';
+        if (block.type === 'resource') return '<div class="preview-block"><strong>' + escapeHtml(content.title || 'Resource') + '</strong><div class="preview-text">' + escapeHtml(content.note || '') + '</div><div class="mono">' + escapeHtml(content.url || 'No URL provided') + '</div></div>';
+        return '<div class="preview-block">Unsupported block type</div>';
+      }
+
+      function renderQA(course) {
+        computeCourseCache(course, { force: true });
+        const checks = buildQaChecks(course);
+        const passed = checks.filter(item => item.pass).length;
+        const progress = checks.length ? Math.round((passed / checks.length) * 100) : 0;
+        el.tabPanels.qa.innerHTML = '<div class="qa-shell"><div class="section-actions"><div><h3 class="qa-title">Quality assurance</h3><p class="qa-copy">Review completeness, publishing readiness, and the stable content signature before export.</p></div><div class="inline-stack"><button class="btn btn--soft" type="button" data-action="mark-review-done">Mark review complete</button><span class="badge">' + passed + '/' + checks.length + ' checks passed</span></div></div><div class="mini-grid"><div class="stats-card"><div class="stats-card__label">Completion</div><div class="stats-card__value">' + progress + '%</div><div class="progress-bar"><span style="width:' + progress + '%"></span></div></div><div class="stats-card"><div class="stats-card__label">QA signature</div><div class="mono">' + escapeHtml(course._cache.qaSignature) + '</div></div><div class="stats-card"><div class="stats-card__label">Workflow flags</div><div class="preview-text">Details: ' + yesNo(course.workflow.detailsDone) + ' • Design: ' + yesNo(course.workflow.designDone) + ' • Curriculum: ' + yesNo(course.workflow.curriculumDone) + ' • Review: ' + yesNo(course.workflow.reviewDone) + '</div></div></div><div class="check-list">' + checks.map(check => '<div class="check-item" data-pass="' + check.pass + '"><div class="check-item__top"><div><div class="section-title">' + escapeHtml(check.title) + '</div><div class="qa-copy">' + escapeHtml(check.detail) + '</div></div><span class="badge ' + (check.pass ? 'badge--published' : 'badge--draft') + '">' + (check.pass ? 'Pass' : 'Needs work') + '</span></div></div>').join('') + '</div></div>';
+      }
+
+      function buildQaChecks(course) {
+        const lessons = allLessons(course);
+        return [
+          { title: 'Course details are complete', detail: 'Title, description, audience, language, and at least one tag are filled in.', pass: isDetailsDone(course) },
+          { title: 'Course design is configured', detail: 'Primary color, accent color, and font family are selected.', pass: isDesignDone(course) },
+          { title: 'Curriculum contains teaching content', detail: 'At least one module, lesson, and one block exist in the course.', pass: isCurriculumDone(course) },
+          { title: 'Each module has a clear title', detail: 'Modules should have non-empty titles to communicate scope.', pass: course.modules.length > 0 && course.modules.every(module => Boolean(module.title.trim())) },
+          { title: 'Each lesson has estimated duration', detail: 'Durations help learners plan effort and support export summaries.', pass: lessons.length > 0 && lessons.every(lesson => Number(lesson.duration) > 0) },
+          { title: 'Published lessons include content blocks', detail: 'Every published lesson should include at least one block so the learner package has instructional material.', pass: lessons.every(lesson => lesson.status !== 'published' || lesson.blocks.length > 0) },
+          { title: 'Cover art or branded gradient is available', detail: 'A cover image is optional, but color settings should at least create a branded preview.', pass: Boolean(course.design.coverImageUrl) || Boolean(course.design.primaryColor && course.design.accentColor) },
+          { title: 'Review flag is confirmed', detail: 'Manually confirm you reviewed the preview and checklist before publishing.', pass: Boolean(course.workflow.reviewDone) }
+        ];
+      }
+
+      function renderExport(course) {
+        computeCourseCache(course, { force: true });
+        const exportReady = canPublishCourse(course);
+        el.tabPanels.export.innerHTML = '<div class="export-shell"><div class="section-actions"><div><h3 class="export-title">Export and backups</h3><p class="section-copy">Generate a standalone learner HTML file or download a course JSON backup for import later.</p></div><div class="badge ' + (exportReady ? 'badge--published' : 'badge--draft') + '">' + (exportReady ? 'Export ready' : 'Complete QA before publishing') + '</div></div><div class="export-list"><div class="export-card"><div class="section-actions"><div><h4 class="section-title">Standalone learner HTML package</h4><div class="section-copy">A single-file HTML export for learners with embedded styles and data.</div></div><button class="btn btn--primary" type="button" data-action="export-html">Export HTML Package</button></div></div><div class="export-card"><div class="section-actions"><div><h4 class="section-title">Course JSON backup</h4><div class="section-copy">Preserve the selected course as structured JSON for import or archival use.</div></div><button class="btn btn--soft" type="button" data-action="export-json">Export JSON Backup</button></div></div><div class="export-card"><div class="section-actions"><div><h4 class="section-title">Import JSON backup</h4><div class="section-copy">Load a course backup or a full studio snapshot. Imported content is normalized and cached.</div></div><button class="btn btn--ghost" type="button" data-action="trigger-import">Import JSON</button></div></div></div><div class="mini-grid"><div class="mini-card"><div class="stats-card__label">Signature</div><div class="mono">' + escapeHtml(course._cache.qaSignature) + '</div></div><div class="mini-card"><div class="stats-card__label">Last updated</div><div class="stats-card__value" style="font-size:1rem;">' + escapeHtml(formatDate(course.updatedAt)) + '</div></div><div class="mini-card"><div class="stats-card__label">Content summary</div><div class="preview-text">' + escapeHtml(course.modules.length + ' modules • ' + lessonCount(course) + ' lessons • ' + totalBlockCount(course) + ' blocks') + '</div></div></div></div>';
+      }
+
+      function renderLibrary() {
+        const tabs = ['blueprints', 'blocks', 'resources'];
+        if (!el.libraryShell.dataset.ready) {
+          el.libraryShell.innerHTML = '<div class="section-actions"><div><h4 class="library-title">Reusable assets</h4><p class="section-copy">Insert content into your active course context or use assets as references.</p></div><div class="badge">Library mode: <span id="libraryModeLabel"></span></div></div><div class="library-tabs" role="tablist" aria-label="Library tabs">' + tabs.map(tab => '<button class="tab" role="tab" data-library-tab="' + tab + '" type="button">' + capitalize(tab) + '</button>').join('') + '</div><div id="libraryList" class="list-stack"></div>';
+          el.libraryShell.querySelectorAll('[data-library-tab]').forEach(button => button.addEventListener('click', () => { ui.libraryTab = button.dataset.libraryTab; renderLibrary(); }));
+          el.libraryShell.dataset.ready = 'true';
+        }
+        el.libraryShell.querySelector('#libraryModeLabel').textContent = ui.libraryInsertMode || 'browse';
+        el.libraryShell.querySelectorAll('[data-library-tab]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.libraryTab === ui.libraryTab)));
+        const list = el.libraryShell.querySelector('#libraryList');
+        const items = studio.library[ui.libraryTab] || [];
+        if (ui.libraryTab === 'blueprints') renderList(list, items, 'id', createBlueprintItem, updateBlueprintItem);
+        else if (ui.libraryTab === 'blocks') renderList(list, items, 'id', createLibraryBlockItem, updateLibraryBlockItem);
+        else renderList(list, items, 'id', createResourceItem, updateResourceItem);
+        toggleEmptyList(list, items.length, 'No library items', 'Add reusable assets by editing the default library data in the studio snapshot if needed.');
+      }
+
+      function renderList(container, items, keyAttr, createItem, updateItem) {
+        const existing = new Map();
+        Array.from(container.children).forEach(node => { if (node.dataset && node.dataset[keyAttr]) existing.set(node.dataset[keyAttr], node); });
+        const fragment = document.createDocumentFragment();
+        const seen = new Set();
+        items.forEach(item => {
+          const key = item.id;
+          seen.add(key);
+          let node = existing.get(key);
+          if (!node) node = createItem(item); else updateItem(node, item);
+          fragment.appendChild(node);
+        });
+        existing.forEach((node, key) => { if (!seen.has(key)) node.remove(); });
+        container.appendChild(fragment);
+      }
+
+      function toggleEmptyList(container, count, title, copy) {
+        const empty = container.querySelector('[data-empty-state="true"]');
+        if (count > 0) { if (empty) empty.remove(); return; }
+        if (empty) { empty.querySelector('[data-empty-title]').textContent = title; empty.querySelector('[data-empty-copy]').textContent = copy; return; }
+        const node = document.createElement('div');
+        node.dataset.emptyState = 'true';
+        node.className = 'empty-state';
+        node.innerHTML = '<div class="empty-state__icon" aria-hidden="true">＋</div><h4 class="section-title" data-empty-title></h4><p class="empty-state__copy" data-empty-copy></p>';
+        node.querySelector('[data-empty-title]').textContent = title;
+        node.querySelector('[data-empty-copy]').textContent = copy;
+        container.appendChild(node);
+      }
+
+      function createModuleRow(module) {
+        const node = document.createElement('article');
+        node.className = 'module-card';
+        node.dataset.id = module.id;
+        node.innerHTML = '<div class="module-card__top"><div class="inline-stack" style="align-items:flex-start;gap:0.75rem;flex:1;min-width:0;"><div class="drag-handle" aria-hidden="true">⋮⋮</div><div style="display:grid;gap:0.5rem;flex:1;min-width:0;"><div class="editable editable--title" contenteditable="true" data-editable="module-title"></div><div class="editable editable--sub" contenteditable="true" data-editable="module-description"></div><div class="inline-stack"><span class="badge" data-module-order></span><span class="badge" data-module-status></span></div></div></div><div class="row-actions"><button class="icon-btn" type="button" data-action="module-up" aria-label="Move module up">↑</button><button class="icon-btn" type="button" data-action="module-down" aria-label="Move module down">↓</button><button class="icon-btn" type="button" data-action="delete-module" aria-label="Delete module">✕</button></div></div>';
+        updateModuleRow(node, module);
+        return node;
+      }
+
+      function updateModuleRow(node, module) {
+        node.dataset.selected = String(module.id === ui.activeModule);
+        node.querySelector('[data-editable="module-title"]').textContent = module.title;
+        node.querySelector('[data-editable="module-description"]').textContent = module.description || 'Add a short module description';
+        node.querySelector('[data-module-order]').textContent = 'Module ' + module.order;
+        const status = node.querySelector('[data-module-status]');
+        status.textContent = module.status;
+        status.className = 'badge ' + (module.status === 'published' ? 'badge--published' : 'badge--draft');
+      }
+
+      function createLessonRow(lesson) {
+        const node = document.createElement('article');
+        node.className = 'lesson-card';
+        node.dataset.id = lesson.id;
+        node.innerHTML = '<div class="lesson-card__top"><div style="display:grid;gap:0.5rem;flex:1;min-width:0;"><div class="editable editable--title" contenteditable="true" data-editable="lesson-title"></div><div class="inline-stack lesson-card__meta"><span class="badge" data-lesson-type></span><span class="badge" data-lesson-duration></span><span class="badge" data-lesson-status></span></div></div><div class="row-actions"><button class="icon-btn" type="button" data-action="lesson-up" aria-label="Move lesson up">↑</button><button class="icon-btn" type="button" data-action="lesson-down" aria-label="Move lesson down">↓</button><button class="icon-btn" type="button" data-action="delete-lesson" aria-label="Delete lesson">✕</button></div></div><div class="block-field-grid" style="margin-top:0.75rem;"><label class="field"><span class="field-hint">Type</span><select class="select" data-lesson-field="type"></select></label><label class="field"><span class="field-hint">Status</span><select class="select" data-lesson-field="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="field" style="grid-column:span 2;"><span class="field-hint">Duration (minutes)</span><input class="input" type="number" min="1" step="1" data-lesson-field="duration"></label></div>';
+        const typeSelect = node.querySelector('[data-lesson-field="type"]');
+        LESSON_TYPES.forEach(type => { const option = document.createElement('option'); option.value = type; option.textContent = capitalize(type); typeSelect.appendChild(option); });
+        updateLessonRow(node, lesson);
+        return node;
+      }
+
+      function updateLessonRow(node, lesson) {
+        node.dataset.selected = String(lesson.id === ui.activeLesson);
+        node.querySelector('[data-editable="lesson-title"]').textContent = lesson.title;
+        node.querySelector('[data-lesson-type]').textContent = capitalize(lesson.type);
+        node.querySelector('[data-lesson-duration]').textContent = durationLabel(lesson.duration);
+        const badge = node.querySelector('[data-lesson-status]');
+        badge.textContent = lesson.status;
+        badge.className = 'badge ' + (lesson.status === 'published' ? 'badge--published' : 'badge--draft');
+        node.querySelector('[data-lesson-field="type"]').value = lesson.type;
+        node.querySelector('[data-lesson-field="status"]').value = lesson.status;
+        node.querySelector('[data-lesson-field="duration"]').value = String(lesson.duration);
+      }
+
+      function createBlockCard(block) {
+        const node = document.createElement('article');
+        node.className = 'block-card';
+        node.dataset.id = block.id;
+        node.innerHTML = '<div class="block-card__top"><div><div class="section-title" data-block-title></div><div class="field-hint" data-block-summary></div></div><div class="row-actions"><button class="icon-btn" type="button" data-action="delete-block" aria-label="Delete block">✕</button></div></div><div class="block-field-grid" data-block-fields></div>';
+        updateBlockCard(node, block);
+        return node;
+      }
+
+      function updateBlockCard(node, block) {
+        node.dataset.selected = String(block.id === ui.activeBlock);
+        node.querySelector('[data-block-title]').textContent = capitalize(block.type) + ' block';
+        node.querySelector('[data-block-summary]').textContent = summarizeBlock(block);
+        const fieldContainer = node.querySelector('[data-block-fields]');
+        const signature = block.type + '|' + stableStringify(block.content || {});
+        if (fieldContainer.dataset.signature === signature) { syncBlockFieldValues(fieldContainer, block); return; }
+        fieldContainer.dataset.signature = signature;
+        fieldContainer.innerHTML = blockFieldsMarkup(block);
+      }
+
+      function syncBlockFieldValues(container, block) {
+        Array.from(container.querySelectorAll('[data-block-prop]')).forEach(input => {
+          const prop = input.dataset.blockProp;
+          const value = readBlockProp(block, prop);
+          input.value = value == null ? '' : value;
+        });
+      }
+
+      function blockFieldsMarkup(block) {
+        const c = block.content || {};
+        if (block.type === 'text') return [blockField('Heading', textInput('heading', c.heading || '')), blockField('Body HTML', textareaInput('body', c.body || '<p></p>', true), 2)].join('');
+        if (block.type === 'video') return [blockField('Video URL', textInput('url', c.url || '')), blockField('Caption', textInput('caption', c.caption || '')), blockField('Transcript / notes', textareaInput('transcript', c.transcript || '', false), 2)].join('');
+        if (block.type === 'image') return [blockField('Image URL or data URL', textInput('url', c.url || ''), 2), blockField('Alt text', textInput('alt', c.alt || '')), blockField('Caption', textInput('caption', c.caption || ''))].join('');
+        if (block.type === 'quiz') return [blockField('Question', textareaInput('question', c.question || '', false), 2), blockField('Option 1', textInput('options.0', Array.isArray(c.options) ? c.options[0] || '' : '')), blockField('Option 2', textInput('options.1', Array.isArray(c.options) ? c.options[1] || '' : '')), blockField('Option 3', textInput('options.2', Array.isArray(c.options) ? c.options[2] || '' : '')), blockField('Correct answer index (0-based)', numberInput('answer', c.answer ?? 0)), blockField('Explanation', textareaInput('explanation', c.explanation || '', false), 2)].join('');
+        if (block.type === 'resource') return [blockField('Resource title', textInput('title', c.title || '')), blockField('URL', textInput('url', c.url || '')), blockField('Note', textareaInput('note', c.note || '', false), 2)].join('');
+        return '';
+      }
+
+      function blockField(label, control, span) { return '<label class="field" style="grid-column:span ' + (span || 1) + ';"><span class="field-hint">' + escapeHtml(label) + '</span>' + control + '</label>'; }
+      function textInput(prop, value) { return '<input class="input" data-block-prop="' + escapeAttribute(prop) + '" value="' + escapeAttribute(value) + '">'; }
+      function textareaInput(prop, value, htmlMode) { return '<textarea class="textarea block-area" data-block-prop="' + escapeAttribute(prop) + '" data-html-mode="' + (htmlMode ? 'true' : 'false') + '">' + escapeHtml(value) + '</textarea>'; }
+      function numberInput(prop, value) { return '<input class="input" type="number" data-block-prop="' + escapeAttribute(prop) + '" value="' + escapeAttribute(String(value)) + '">'; }
+      function createBlueprintItem(item) {
+        const node = document.createElement('article');
+        node.className = 'library-item';
+        node.dataset.id = item.id;
+        node.innerHTML = '<div class="library-item__top"><div><div class="section-title" data-title></div><div class="library-item__description" data-description></div></div><span class="badge">Blueprint</span></div><div class="pill-row" data-tags></div><div class="library-item__footer"><div class="resource-meta" data-meta></div><button class="btn btn--primary" type="button" data-library-action="apply-blueprint">Apply Blueprint</button></div>';
+        updateBlueprintItem(node, item);
+        return node;
+      }
+      function updateBlueprintItem(node, item) {
+        node.querySelector('[data-title]').textContent = item.title;
+        node.querySelector('[data-description]').textContent = item.description;
+        node.querySelector('[data-meta]').textContent = (item.modules || []).length + ' modules • ' + (item.audience || 'General audience');
+        const tags = node.querySelector('[data-tags]');
+        tags.innerHTML = '';
+        (item.tags || []).forEach(tag => { const span = document.createElement('span'); span.className = 'tag'; span.textContent = tag; tags.appendChild(span); });
+      }
+      function createLibraryBlockItem(item) {
+        const node = document.createElement('article');
+        node.className = 'library-item';
+        node.dataset.id = item.id;
+        node.innerHTML = '<div class="library-item__top"><div><div class="section-title" data-title></div><div class="library-item__description" data-description></div></div><span class="badge" data-type></span></div><div class="mono" data-summary></div><div class="library-item__footer"><div class="resource-meta">Insert into the selected lesson.</div><button class="btn btn--primary" type="button" data-library-action="insert-block">Insert Block</button></div>';
+        updateLibraryBlockItem(node, item);
+        return node;
+      }
+      function updateLibraryBlockItem(node, item) {
+        node.querySelector('[data-title]').textContent = item.title;
+        node.querySelector('[data-description]').textContent = item.description;
+        node.querySelector('[data-type]').textContent = capitalize(item.type);
+        node.querySelector('[data-summary]').textContent = summarizeBlock({ type: item.type, content: item.content });
+      }
+      function createResourceItem(item) {
+        const node = document.createElement('article');
+        node.className = 'library-item';
+        node.dataset.id = item.id;
+        node.innerHTML = '<div class="library-item__top"><div><div class="section-title" data-title></div><div class="library-item__description" data-description></div></div><span class="badge" data-type></span></div><div class="mono" data-url></div><div class="library-item__footer"><div class="resource-meta" data-note></div><button class="btn btn--soft" type="button" data-library-action="insert-resource">Insert as Block</button></div>';
+        updateResourceItem(node, item);
+        return node;
+      }
+      function updateResourceItem(node, item) {
+        node.querySelector('[data-title]').textContent = item.title;
+        node.querySelector('[data-description]').textContent = item.description;
+        node.querySelector('[data-type]').textContent = capitalize(item.type || 'resource');
+        node.querySelector('[data-url]').textContent = item.url || 'No URL provided';
+        node.querySelector('[data-note]').textContent = item.note || 'No notes';
+      }
+
+      function getActiveCourse() { return findCourse(ui.activeCourse); }
+      function workflowProgress(course) { const flags = Object.values(course.workflow); return flags.filter(Boolean).length / flags.length; }
+      function previewHeroStyle(course) { return course.design.coverImageUrl ? 'linear-gradient(180deg, rgba(15,23,42,0.18), rgba(15,23,42,0.64)), url("' + escapeAttribute(course.design.coverImageUrl) + '") center/cover' : 'linear-gradient(135deg, ' + course.design.primaryColor + ', ' + course.design.accentColor + ')'; }
+      function totalBlockCount(course) { return allLessons(course).reduce((sum, lesson) => sum + lesson.blocks.length, 0); }
+      function isDetailsDone(course) { return Boolean(course.title && course.description && course.audience && course.language && course.tags.length); }
+      function isDesignDone(course) { return Boolean(course.design.primaryColor && course.design.accentColor && course.design.fontFamily); }
+      function isCurriculumDone(course) { return course.modules.length > 0 && allLessons(course).length > 0 && totalBlockCount(course) > 0; }
+      function canPublishCourse(course) { computeCourseCache(course, { force: true }); return isDetailsDone(course) && isDesignDone(course) && isCurriculumDone(course) && course.workflow.reviewDone; }
+      function yesNo(value) { return value ? 'Yes' : 'No'; }
+      function summarizeBlock(block) {
+        const c = block.content || {};
+        switch (block.type) {
+          case 'text': return plainText((c.heading || '') + ' ' + (c.body || '')).slice(0, 120) || 'Formatted instructional text.';
+          case 'video': return [c.caption, c.url].filter(Boolean).join(' • ').slice(0, 120) || 'Video embed with supporting notes.';
+          case 'image': return [c.alt, c.caption].filter(Boolean).join(' • ').slice(0, 120) || 'Image with alt text and caption.';
+          case 'quiz': return [c.question, Array.isArray(c.options) ? c.options.join(', ') : ''].filter(Boolean).join(' • ').slice(0, 120) || 'Quiz question with answer explanation.';
+          case 'resource': return [c.title, c.note, c.url].filter(Boolean).join(' • ').slice(0, 120) || 'External resource reference.';
+          default: return 'Content block';
+        }
+      }
+
+      function openNewCourseModal() {
+        el.newCourseForm.reset();
+        document.getElementById('newCourseLanguageInput').value = 'English';
+        document.getElementById('newCourseLevelInput').value = 'beginner';
+        document.getElementById('newCourseBlueprintInput').value = 'none';
+        openModal('newCourseModal');
+        document.getElementById('newCourseTitleInput').focus();
+      }
+
+      function populateBlueprintSelect() {
+        const select = document.getElementById('newCourseBlueprintInput');
+        select.innerHTML = '<option value="none">Start blank</option>';
+        defaultLibrary.blueprints.forEach(blueprint => { const option = document.createElement('option'); option.value = blueprint.id; option.textContent = blueprint.title; select.appendChild(option); });
+      }
+
+      function handleCreateCourse() {
+        const formData = new FormData(el.newCourseForm);
+        const values = {
+          title: sanitizeText(formData.get('title') || ''), subtitle: sanitizeText(formData.get('subtitle') || ''), audience: sanitizeText(formData.get('audience') || ''),
+          level: String(formData.get('level') || 'beginner'), language: sanitizeText(formData.get('language') || 'English'), description: String(formData.get('description') || '').trim(),
+          tags: String(formData.get('tags') || '').split(',').map(tag => sanitizeText(tag)).filter(Boolean)
+        };
+        if (!values.title) { showToast('Course title is required.', 'error'); document.getElementById('newCourseTitleInput').focus(); return; }
+        const course = newCourse(values);
+        const blueprintId = String(formData.get('blueprint') || 'none');
+        if (blueprintId && blueprintId !== 'none') applyBlueprintToCourse(course, blueprintId, true);
+        studio.courses.unshift(course);
+        ui.activeCourse = course.id; ui.view = 'workspace'; ui.activeTab = 'details'; ensureCurriculumSelection(course);
+        touchCourse(course, ['details', 'curriculum', 'design', 'workflow', 'qa']);
+        closeModal('newCourseModal'); render(); showToast('Course created successfully.', 'success');
+      }
+
+      function applyBlueprintToCourse(course, blueprintId, replaceExisting) {
+        const blueprint = studio.library.blueprints.find(item => item.id === blueprintId);
+        if (!blueprint || !course) return;
+        if (replaceExisting) course.modules = [];
+        const baseOrder = course.modules.length;
+        (blueprint.modules || []).forEach((moduleDef, moduleIndex) => {
+          const module = newModule({ title: moduleDef.title, description: moduleDef.description, order: baseOrder + moduleIndex + 1 });
+          module.lessons = (moduleDef.lessons || []).map((lessonDef, lessonIndex) => {
+            const lesson = newLesson({ title: lessonDef.title, type: lessonDef.type, duration: lessonDef.duration, order: lessonIndex + 1 });
+            if (lesson.type === 'text') lesson.blocks.push(newBlock('text'));
+            else if (lesson.type === 'video') lesson.blocks.push(newBlock('video'));
+            else if (lesson.type === 'quiz') lesson.blocks.push(newBlock('quiz'));
+            else if (lesson.type === 'assignment') { const block = newBlock('resource'); block.content.title = 'Assignment brief'; block.content.note = 'Define the task, submission expectations, and review criteria.'; lesson.blocks.push(block); }
+            lesson._plainCache = buildLessonPlainCache(lesson);
+            return lesson;
+          });
+          course.modules.push(module);
+        });
+        invalidateCourseCache(course, ['curriculum', 'workflow', 'qa']);
+      }
+
+      function setActiveCourse(courseId) { const course = findCourse(courseId); if (!course) return; ui.activeCourse = course.id; ui.view = 'workspace'; ui.activeTab = 'details'; ensureCurriculumSelection(course); render(); }
+      function setActiveTab(tab) { if (!TABS.includes(tab)) return; ui.activeTab = tab; renderWorkspace(); }
+
+      function handleDocumentClick(event) {
+        const target = event.target;
+        const closeModalId = target.closest('[data-close-modal]')?.dataset.closeModal;
+        if (closeModalId) { closeModal(closeModalId); return; }
+        if (target.classList.contains('modal')) { closeModal(target.id); return; }
+        const courseCard = target.closest('[data-course-card="true"]');
+        const action = target.closest('[data-action]')?.dataset.action;
+        if (courseCard && action) {
+          const courseId = courseCard.dataset.id;
+          if (action === 'open-course') setActiveCourse(courseId);
+          if (action === 'duplicate-course') duplicateCourse(courseId);
+          if (action === 'delete-course') promptDeleteCourse(courseId);
+          return;
+        }
+        if (action === 'create-course-inline') { openNewCourseModal(); return; }
+        if (action === 'add-module') { addModule(); return; }
+        if (action === 'add-lesson') { addLesson(); return; }
+        if (action === 'add-block') { addBlock(); return; }
+        if (action === 'open-library') { ui.libraryInsertMode = target.closest('[data-library-mode]')?.dataset.libraryMode || target.dataset.libraryMode || 'browse'; openLibrary(); return; }
+        if (action === 'export-html') { exportHtml(getActiveCourse()); return; }
+        if (action === 'export-json') { exportJson(getActiveCourse()); return; }
+        if (action === 'trigger-import') { el.importJsonInput.click(); return; }
+        if (action === 'mark-review-done') {
+          const course = getActiveCourse(); if (!course) return;
+          course.workflow.reviewDone = true; touchCourse(course, ['workflow', 'qa']); renderWorkspace(); showToast('Review flag updated.', 'success'); return;
+        }
+        const moduleCard = target.closest('.module-card');
+        if (moduleCard) {
+          const course = getActiveCourse(); if (!course) return;
+          const moduleId = moduleCard.dataset.id;
+          if (!action) { ui.activeModule = moduleId; ui.activeLesson = null; ui.activeBlock = null; ensureCurriculumSelection(course); renderCurriculum(course); return; }
+          if (action === 'module-up') reorderModule(moduleId, -1);
+          if (action === 'module-down') reorderModule(moduleId, 1);
+          if (action === 'delete-module') deleteModule(moduleId);
+          return;
+        }
+        const lessonCard = target.closest('.lesson-card');
+        if (lessonCard) {
+          const course = getActiveCourse(); if (!course) return;
+          const lessonId = lessonCard.dataset.id;
+          if (!action) { ui.activeLesson = lessonId; ui.activeBlock = null; ensureCurriculumSelection(course); renderCurriculum(course); return; }
+          if (action === 'lesson-up') reorderLesson(lessonId, -1);
+          if (action === 'lesson-down') reorderLesson(lessonId, 1);
+          if (action === 'delete-lesson') deleteLesson(lessonId);
+          return;
+        }
+        const blockCard = target.closest('.block-card');
+        if (blockCard) {
+          const course = getActiveCourse(); if (!course) return;
+          const blockId = blockCard.dataset.id;
+          if (!action) { ui.activeBlock = blockId; renderBlockEditor(course); return; }
+          if (action === 'delete-block') deleteBlock(blockId);
+          return;
+        }
+        const libraryItem = target.closest('.library-item');
+        const libraryAction = target.closest('[data-library-action]')?.dataset.libraryAction;
+        if (libraryItem && libraryAction) handleLibraryAction(libraryAction, libraryItem.dataset.id);
+      }
+
+      function handleDocumentInput(event) {
+        const course = getActiveCourse(); if (!course) return;
+        const target = event.target;
+        if (target.dataset.courseField) { updateCourseField(course, target.dataset.courseField, target.value); return; }
+        if (target.dataset.designField) {
+          course.design[target.dataset.designField] = target.value; touchCourse(course, ['design', 'qa']);
+          if (ui.activeTab === 'design') renderDesign(course); if (ui.activeTab === 'preview') renderPreview(course); return;
+        }
+        if (target.dataset.lessonField) {
+          const lessonCard = target.closest('.lesson-card'); if (!lessonCard) return;
+          updateLessonField(course, lessonCard.dataset.id, target.dataset.lessonField, target.value); return;
+        }
+        if (target.dataset.blockProp) {
+          const blockCard = target.closest('.block-card'); if (!blockCard) return;
+          updateBlockField(course, ui.activeLesson, blockCard.dataset.id, target.dataset.blockProp, target.value); return;
+        }
+      }
+
+      function handleEditableBlur(event) {
+        const target = event.target;
+        if (!target.matches('.editable')) return;
+        const course = getActiveCourse(); if (!course) return;
+        const value = sanitizeText(target.textContent || '');
+        const moduleCard = target.closest('.module-card');
+        const lessonCard = target.closest('.lesson-card');
+        if (moduleCard) {
+          const module = findModule(course, moduleCard.dataset.id); if (!module) return;
+          if (target.dataset.editable === 'module-title') module.title = value || 'Untitled Module';
+          if (target.dataset.editable === 'module-description') module.description = value === 'Add a short module description' ? '' : value;
+          touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course); return;
+        }
+        if (lessonCard) {
+          const lesson = findLesson(course, lessonCard.dataset.id); if (!lesson) return;
+          if (target.dataset.editable === 'lesson-title') lesson.title = value || 'Untitled Lesson';
+          lesson._plainCache = buildLessonPlainCache(lesson);
+          touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+        }
+      }
+
+      function handleDocumentChange(event) {
+        const course = getActiveCourse(); if (!course) return;
+        const target = event.target;
+        if (target.dataset.courseWorkflow) {
+          course.workflow[target.dataset.courseWorkflow] = target.value === 'true';
+          touchCourse(course, ['workflow', 'qa']); renderWorkspace();
+        }
+      }
+
+      function handleDocumentKeydown(event) {
+        if (event.key === 'Escape') {
+          if (ui.openModal) { closeModal(ui.openModal); return; }
+          if (el.tourOverlay.classList.contains('is-open')) { endTour(); return; }
+        }
+        if (event.key === 'ArrowRight' && event.target.matches('[role="tab"]')) { event.preventDefault(); moveTabFocus(1); }
+        if (event.key === 'ArrowLeft' && event.target.matches('[role="tab"]')) { event.preventDefault(); moveTabFocus(-1); }
+        if (event.key === 'Enter' && event.target.matches('.editable')) { event.preventDefault(); event.target.blur(); }
+      }
+
+      function moveTabFocus(direction) {
+        const index = TABS.indexOf(ui.activeTab);
+        const nextIndex = (index + direction + TABS.length) % TABS.length;
+        setActiveTab(TABS[nextIndex]);
+        document.querySelector('[data-tab="' + TABS[nextIndex] + '"]').focus();
+      }
+
+      function updateCourseField(course, field, value) {
+        if (field === 'tags') course.tags = String(value).split(',').map(tag => sanitizeText(tag)).filter(Boolean);
+        else if (field === 'status') {
+          course.status = value === 'published' && canPublishCourse(course) ? 'published' : value === 'published' ? 'draft' : 'draft';
+          if (value === 'published' && course.status !== 'published') showToast('Complete QA and mark review done before publishing.', 'info');
+        } else course[field] = field === 'description' ? String(value).trim() : sanitizeText(value);
+        touchCourse(course, ['details', 'workflow', 'qa']); renderWorkspace();
+      }
+
+      function updateLessonField(course, lessonId, field, value) {
+        const lesson = findLesson(course, lessonId); if (!lesson) return;
+        if (field === 'duration') lesson.duration = Math.max(1, Number(value) || 1);
+        else if (field === 'status') lesson.status = value === 'published' ? 'published' : 'draft';
+        else if (field === 'type') lesson.type = LESSON_TYPES.includes(value) ? value : 'text';
+        lesson._plainCache = buildLessonPlainCache(lesson);
+        touchCourse(course, ['curriculum', 'qa']); renderCurriculum(course);
+      }
+
+      function updateBlockField(course, lessonId, blockId, prop, value) {
+        const block = findBlock(course, lessonId, blockId); const lesson = findLesson(course, lessonId);
+        if (!block || !lesson) return;
+        writeBlockProp(block, prop, value); lesson._plainCache = buildLessonPlainCache(lesson); touchCourse(course, ['curriculum', 'qa']); if (ui.activeTab === 'curriculum') renderBlockEditor(course);
+      }
+
+      function readBlockProp(block, prop) { const parts = prop.split('.'); let ref = block.content; for (const part of parts) { if (ref == null) return ''; ref = ref[part]; } return ref; }
+      function writeBlockProp(block, prop, value) {
+        const parts = prop.split('.'); let ref = block.content;
+        for (let i = 0; i < parts.length - 1; i += 1) { const key = parts[i]; if (!(key in ref)) ref[key] = /^\d+$/.test(parts[i + 1]) ? [] : {}; ref = ref[key]; }
+        const last = parts[parts.length - 1]; ref[last] = last === 'answer' ? Math.max(0, Number(value) || 0) : value;
+      }
